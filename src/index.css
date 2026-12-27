@@ -1,0 +1,429 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Oswald", "Barlow Condensed", "Cairo", sans-serif;
+  --font-score: "Barlow Condensed", "Oswald", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background-color: #090d11;
+    color: #f1f5f9;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.touch-control-area {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.safe-pad-x {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+.safe-pad-b {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.safe-pad-t {
+  padding-top: max(0.65rem, env(safe-area-inset-top));
+}
+
+/* Custom sleek scrollbars for squad/store drawers */
+.pitch-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.pitch-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+}
+.pitch-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 3px;
+}
+.pitch-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.65);
+}
+
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes goalBannerIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(16px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.03) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes cardRevealPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) rotateY(70deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04) rotateY(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotateY(0deg);
+  }
+}
+
+@keyframes packBeamPulse {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scaleX(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scaleX(1.08);
+  }
+}
+
+@keyframes packFlashBurst {
+  0% {
+    opacity: 0.98;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes packTeaserPop {
+  0% {
+    opacity: 0;
+    transform: scale(1.45) translateY(10px);
+    letter-spacing: 0.25em;
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    letter-spacing: 0.08em;
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes packParticleRise {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) rotate(0deg) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-220px) rotate(260deg) scale(1.1);
+  }
+}
+
+.anim-slide-up {
+  animation: slideUpFade 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-goal-banner {
+  animation: goalBannerIn 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-card-reveal {
+  animation: cardRevealPop 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-pack-beam {
+  animation: packBeamPulse 1.15s ease-in-out infinite;
+}
+
+.anim-pack-flash {
+  animation: packFlashBurst 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-pack-teaser {
+  animation: packTeaserPop 860ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-pack-particle {
+  animation: packParticleRise var(--dur, 1.8s) ease-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes cardFloatIdle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.anim-card-float {
+  animation: cardFloatIdle 3.8s ease-in-out infinite;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes scorePop {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes errorShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  45%, 100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.ui-pressable {
+  transition: transform 130ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 140ms ease;
+  will-change: transform;
+}
+.ui-pressable:hover {
+  transform: translateY(-1px);
+}
+.ui-pressable:active {
+  transform: scale(0.97);
+}
+
+.ui-modal-in {
+  animation: modalPopIn 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ui-score-pop {
+  animation: scorePop 280ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.ui-shake {
+  animation: errorShake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+}
+
+.ui-card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.ui-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+  transform: translateX(-140%) skewX(-18deg);
+  animation: sheenSweep 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-slide-up,
+  .anim-goal-banner,
+  .anim-card-reveal,
+  .anim-pack-beam,
+  .anim-pack-flash,
+  .anim-pack-teaser,
+  .anim-pack-particle,
+  .anim-card-float,
+  .ui-modal-in,
+  .ui-score-pop,
+  .ui-shake,
+  .ui-card-sheen::after {
+    animation: none !important;
+  }
+  .ui-pressable {
+    transition: none !important;
+  }
+  .ui-pressable:hover,
+  .ui-pressable:active {
+    transform: none !important;
+  }
+}
+
+/* =========================================================================
+   Authentic PES / eFootball Presentation, Motion Design & UI System
+   ========================================================================= */
+
+@keyframes pesSlideRight {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px) skewX(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) skewX(0deg);
+  }
+}
+
+@keyframes pesGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(34, 211, 238, 0.25), inset 0 0 12px rgba(34, 211, 238, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(34, 211, 238, 0.55), inset 0 0 18px rgba(34, 211, 238, 0.20);
+  }
+}
+
+@keyframes pesGlowGold {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(250, 204, 21, 0.60);
+  }
+}
+
+@keyframes pesSheenScan {
+  0% {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  35%, 100% {
+    transform: translateX(250%) skewX(-20deg);
+  }
+}
+
+.pes-panel {
+  background: linear-gradient(135deg, rgba(8, 18, 54, 0.95) 0%, rgba(5, 12, 38, 0.98) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.pes-slant-badge {
+  transform: skewX(-8deg);
+}
+.pes-slant-text {
+  transform: skewX(8deg);
+}
+
+.pes-title-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.pes-title-bar::before {
+  content: "";
+  width: 5px;
+  height: 1.25rem;
+  background: linear-gradient(180deg, #22d3ee 0%, #facc15 100%);
+  border-radius: 2px;
+  transform: skewX(-12deg);
+}
+
+.pes-btn-kickoff {
+  background: linear-gradient(135deg, #00f0ff 0%, #10b981 100%);
+  color: #030a1c;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.45);
+  transition: all 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+.pes-btn-kickoff:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 0 36px rgba(34, 211, 238, 0.7);
+}
+.pes-btn-kickoff:active {
+  transform: scale(0.97);
+}
+
+.pes-pos-fw {
+  background-color: rgba(239, 68, 68, 0.22);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.5);
+}
+.pes-pos-mf {
+  background-color: rgba(16, 185, 129, 0.22);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.5);
+}
+.pes-pos-df {
+  background-color: rgba(59, 130, 246, 0.22);
+  color: #60a5fa;
+  border-color: rgba(59, 130, 246, 0.5);
+}
+.pes-pos-gk {
+  background-color: rgba(245, 158, 11, 0.22);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.5);
+}
+

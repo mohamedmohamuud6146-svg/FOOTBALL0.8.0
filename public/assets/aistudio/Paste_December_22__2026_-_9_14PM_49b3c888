@@ -1,0 +1,1228 @@
+- زاوية الاستلام.
+أنظمة التحكم المطلوبة
+1. First Touch – اللمسة الأولى.
+2. Ball Cushioning – امتصاص سرعة الكرة.
+3. Directional Reception – الاستلام في اتجاه محدد.
+4. Running Reception – استلام أثناء الجري.
+5. Aerial Reception – استلام الكرة الهوائية.
+6. Chest Control – الاستلام بالصدر.
+7. Thigh Control – الاستلام بالفخذ.
+8. Foot Control – الاستلام بالقدم.
+9. Weak Foot Control – التحكم بالقدم الضعيفة.
+10. One Touch Control – اللمسة الواحدة.
+11. Ball Protection – حماية الكرة.
+12. Close Control – السيطرة القريبة.
+13. Heavy Touch – اللمسة الثقيلة.
+14. Loose Ball Control – التحكم في الكرة المنفلتة.
+15. Ball Recovery – استعادة السيطرة.
+مثال:
+
+لاعب مهارة التحكم عنده 90 يستقبل كرة قوية، فيمتص جزءاً كبيراً من سرعتها ويضعها أمام قدمه المناسبة.
+
+لاعب تحكمه 55 قد يبعد الكرة عنه، ويحتاج خطوة إضافية لاستعادتها.
+
+لازم النتيجة تتأثر بالسرعة القادمة للكرة، زاوية الاستلام، القدم، الضغط، والمهارة.
+3. نظام المراوغة Dribbling
+dailymotion.com
+
+
+المراوغة في لعبة احترافية مش مجموعة أزرار بتعمل حركات محفوظة فقط.
+
+هي منظومة تتكون من:
+النظام	الاستخدام
+Close Dribbling	مراوغة قريبة
+Speed Dribbling	مراوغة سريعة
+Directional Dribbling	مراوغة باتجاه الأنالوج
+Body Feints	خداع بالجسم
+Shoulder Feints	خداع بالكتف
+Step Overs	حركة القدم فوق الكرة
+Double Touch	لمستان سريعتان
+Drag Back	سحب الكرة للخلف
+Ball Roll	تدوير الكرة
+Elastico	الإلاستيكو
+La Croqueta	نقل الكرة بين القدمين
+Stop & Turn	توقف ودوران
+Exit Touch	لمسة الخروج
+Explosive Touch	لمسة انفجارية
+Shield Dribbling	المراوغة مع حماية الكرة
+أهم تفصيلة: المراوغة حسب هوية اللاعب
+لاعب مهاري:
+- يغير اتجاهه بسرعة.
+- يستخدم القدمين بكفاءة.
+- يحافظ على قرب الكرة.
+- يقدر يخدع المدافع.
+لاعب طويل وقوي:
+- يحمي الكرة بجسمه.
+- يحتاج مساحة أكبر للدوران.
+- يعتمد على القوة والاندفاع.
+لاعب سريع:
+- يقدر يدفع الكرة أمامه لمسافة أكبر.
+- يستغل المساحة خلف المدافع.
+في FC 26 يوجد تطوير رسمي للمراوغة الديناميكية وتوقيت اللمسات وتفضيل القدم والانتقال بين الأنيميشن، وده مثال جيد على ربط الأنيميشن بمدخلات اللاعب. 
+Pitch Notes - Gameplay Deep Dive+1
+
+4. نظام التمرير Passing
+konami.com
+
+
+هنا فيه فرق ضخم بين لعبة فيها زر تمرير، ولعبة فيها نظام تمرير متكامل.
+أنواع التمرير
+- Short Pass.
+- Driven Pass.
+- Through Ball.
+- Lofted Through Ball.
+- Long Pass.
+- Lob Pass.
+- Cross.
+- Low Cross.
+- Early Cross.
+- Cutback.
+- One-Touch Pass.
+- Backheel Pass.
+- First-Time Pass.
+- Give and Go.
+- Wall Pass.
+- Switch of Play.
+- Outside Foot Pass.
+- Curved Pass.
+كيف يتم اختيار مستقبل الكرة؟
+مش المفروض النظام يختار أقرب لاعب وخلاص.
+
+لازم يحسب:
+1. اتجاه الأنالوج.
+2. المسافة.
+3. زاوية جسم اللاعب.
+4. خط التمرير.
+5. وجود مدافع في الطريق.
+6. حركة زميلك.
+7. سرعة الزميل.
+8. إمكانية وصوله للكرة.
+9. مهارة التمرير.
+10. نوع التمريرة المطلوبة.
+مثال هندسي:
+interface PassRequest {
+  direction: Vector2;
+  power: number;
+  passType: PassType;
+  aimAssist: number;
+}
+
+interface PassCandidate {
+  playerId: string;
+  distance: number;
+  directionScore: number;
+  opennessScore: number;
+  runScore: number;
+  interceptionRisk: number;
+}
+
+
+يتم حساب تقييم كل مستقبل واختيار الأنسب وفقاً للاتجاه والموقف.
+
+وده مهم جداً: المساعدة لا يجب أن تغير نية اللاعب بشكل غير متوقع.
+
+في eFootball توجد ميزة Smart Assist تساعد في اختيار المستقبل المفتوح وتعديل نوع التمريرة وفقاً للموقف، مع اختلاف التحكم حسب الإعدادات. 
+eFootball™ Official Site+1
+
+5. نظام التسديد Shooting
+redbull.com
+
+
+أنواع التسديد المطلوبة:
+- Normal Shot.
+- Finesse Shot.
+- Power Shot.
+- Controlled Shot.
+- Knuckle Shot.
+- Low Driven Shot.
+- Chip Shot.
+- Volley.
+- Half Volley.
+- Header.
+- Bicycle Kick.
+- Outside Foot Shot.
+- First-Time Shot.
+- Long Range Shot.
+- One-on-One Finish.
+حساب جودة التسديدة
+لازم التسديدة تتأثر بـ:
+- Shooting Accuracy.
+- Shot Power.
+- Curve.
+- Weak Foot.
+- Body Balance.
+- Player Orientation.
+- Distance.
+- Angle.
+- Ball Height.
+- Defensive Pressure.
+- Fatigue.
+- Shooting Technique.
+مثلاً لاعب تسديده 90 لكن جسمه بعيد عن اتجاه المرمى، لازم تكون التسديدة أصعب من لاعب بنفس المهارة لكن وضع جسمه مضبوط.
+6. نظام الدفاع Defending
+gg.deals
+
+
+الدفاع مش مجرد ضغط زر افتكاك الكرة.
+
+الأنظمة:
+- Jockey.
+- Contain.
+- Match-up.
+- Standing Tackle.
+- Sliding Tackle.
+- Shoulder Challenge.
+- Interception.
+- Block.
+- Cut Passing Lane.
+- Defensive Recovery.
+- Marking.
+- Cover Shadow.
+- Double Team.
+- Pressing.
+- Defensive Line Control.
+- Emergency Clearance.
+- Goal-Side Positioning.
+الفرق في التطبيق
+الدفاع الجيد يقرأ الموقف قبل ما يفتك الكرة.
+
+لو المهاجم سريع ومهاري:
+- المدافع يحاول إغلاق زاوية التقدم.
+- يحافظ على المسافة المناسبة.
+- ينتظر لمسة ثقيلة.
+- يتدخل عندما تقل قدرة المهاجم على التحكم.
+لو المدافع قوي:
+- يستطيع منافسة المهاجم جسدياً.
+- يحمي المساحة.
+- يؤثر على توازن المهاجم.
+لكن لا يجب أن يتحول الافتكاك إلى نجاح مضمون بسبب الضغط على زر واحد.
+7. نظام حراسة المرمى Goalkeeper
+telepolis.pl
+
+
+الحارس يحتاج منظومة مستقلة عن ذكاء اللاعب العادي.
+النظام	الوظيفة
+Goal Positioning	تحديد مكان الوقوف
+Angle Coverage	تغطية زاوية التسديد
+Shot Prediction	توقع التسديدة
+Reaction Time	زمن الاستجابة
+Diving	الارتماء
+Catching	الإمساك
+Parrying	إبعاد الكرة
+Deflections	التعامل مع الارتدادات
+Punching	إبعاد الكرات العالية
+One-on-One	مواجهة الانفراد
+Sweeper Keeper	الخروج من المرمى
+Cross Claiming	التعامل مع العرضيات
+Rebound Recovery	الاستجابة للكرة المرتدة
+Communication	تنظيم الدفاع
+في FC 26 أعلنت EA عن استخدام Reinforcement-Learning Positioning لتحسين تمركز الحارس في بعض مواقف الهجوم، إلى جانب تحسين الحركات الحجمية والتعامل مع الارتدادات. 
+EA SPORTS Official Site+1
+
+
+النقطة المهمة: ذكاء الحارس لا ينبغي أن يعرف مكان التسديدة قبل أن تصبح قابلة للإدراك. لازم يكون مقيداً بالرؤية وزمن رد الفعل والقدرات.
+المستوى الثاني: الفيزياء Physics Engine
+ده الجزء اللي بيفرق بين لعبة شكلها كرة قدم ولعبة بتحس إنها كرة قدم.
+
+
+
+
+
+
+
+12
+
+
+
+
+8. نظام فيزياء الكرة
+الكرة لازم تكون جسماً مستقلاً له حركة حقيقية.
+الأنظمة المطلوبة
+1. Ball Velocity.
+2. Ball Acceleration.
+3. Ball Mass.
+4. Gravity.
+5. Air Resistance.
+6. Ground Friction.
+7. Rolling Resistance.
+8. Ball Spin.
+9. Magnus Effect.
+10. Ball Bounce.
+11. Ball Deformation approximation.
+12. Ground Collision.
+13. Player Collision.
+14. Goalpost Collision.
+15. Crossbar Collision.
+16. Net Collision.
+17. Goalkeeper Deflection.
+18. Ball-to-Foot Contact.
+19. Ball Trajectory.
+20. Ball Rest Detection.
+مثال تقني
+عندما يسدد اللاعب الكرة، نحسب:
+\[
+\vec{v}_{new}=\vec{v}_{old}+\vec{J}/m
+\]
+
+حيث:
+- \(J\) قوة الدفع.
+- \(m\) كتلة الكرة.
+- \(v\) السرعة.
+أما انحناء الكرة في الهواء فيمكن تقريبه بقوة تعتمد على سرعة الدوران وسرعة الحركة واتجاههما.
+
+مهم: لا تجعل الكرة مثبتة أمام قدم اللاعب باستخدام موقع ثابت. يجب أن تتحرك وتتصادم بشكل مستقل، وتتم السيطرة عليها من خلال تلامسات قدمية محسوبة.
+9. نظام اصطدام اللاعبين
+لازم يتعامل مع:
+- لاعب ضد لاعب.
+- لاعب ضد حارس.
+- التحام كتف.
+- تدخل من الخلف.
+- سقوط.
+- فقدان التوازن.
+- القفز فوق لاعب ساقط.
+- الارتطام أثناء الجري.
+- حماية الكرة.
+- الالتحام الهوائي.
+- رد الفعل بعد الاصطدام.
+كل تصادم يتأثر بالقوة والسرعة والزاوية والكتلة والتوازن.
+10. نظام فيزياء الملعب
+vidu.com
+
+
+مش كفاية تعمل ملعب أخضر وتحط خطوط بيضاء.
+
+محتاج:
+- Grass Surface.
+- Turf Density.
+- Grass Length.
+- Grass Roughness.
+- Foot-Ground Contact.
+- Ball-Ground Interaction.
+- Wet Surface.
+- Rain Physics.
+- Mud and Wear.
+- Pitch Deformation approximation.
+- Player Foot Planting.
+- Shadow Contact.
+- Stadium Wind.
+- Weather Influence.
+مثال: الكرة الأرضية على عشب مبلل ممكن تتصرف بصورة مختلفة عن الكرة على أرض جافة، لكن يجب ألا تتحول الفروقات إلى عشوائية تفسد اللعب.
+11. نظام الفيزياء المتقدم والتوازن
+مهم جداً وجود:
+- Fixed Timestep.
+- Collision Detection.
+- Continuous Collision Detection للكرات السريعة.
+- Deterministic Simulation قدر الإمكان.
+- Physics Interpolation.
+- Stable Constraints.
+- Recovery from Penetration.
+- Contact Resolution.
+- Motion Prediction.
+لو معدل الرسم 60 إطاراً، لا يعني ذلك أن الفيزياء يجب أن تتغير بحسب عدد الإطارات. الأفضل أن تعمل بخطوة زمنية ثابتة.
+
+مثال:
+const FIXED_DT = 1 / 60;
+
+function updatePhysics() {
+  physicsWorld.step(FIXED_DT);
+}
+
+
+المهم هنا أن عدد خطوات الفيزياء وإدارة الوقت يكونان ثابتين، مع معالجة تراكم الوقت عند انخفاض الأداء.
+المستوى الثالث: الأنيميشن Animation System
+
+
+
+
+
+
+
+14
+
+
+
+
+12. لماذا الأنيميشن مهم جداً؟
+لأن اللاعب ممكن تكون حركته صحيحة برمجياً، لكن شكله غير طبيعي.
+
+مثلاً:
+- اللاعب يغير اتجاهه بدون تحريك قدم الارتكاز.
+- الكرة تتحرك والقدم لا تلمسها.
+- اللاعب ينزلق على العشب.
+- جسمه لا يتفاعل مع الالتحام.
+- الجري لا يتغير عندما يتعب.
+- اللاعب يستلم الكرة بينما جسمه في الاتجاه الخطأ.
+هذه مشاكل لا يحلها رفع جودة الخامات فقط.
+13. مكتبة الأنيميشن المطلوبة
+المجموعة	الحركات
+Idle	الوقوف والتنفس والانتظار
+Running	الجري بأنواعه
+Sprint	السرعة القصوى
+Turning	الدوران
+Dribbling	المراوغة
+Passing	التمرير
+Shooting	التسديد
+Receiving	الاستلام
+Tackling	الافتكاك
+Jumping	القفز
+Heading	ضربات الرأس
+Falling	السقوط
+Getting Up	النهوض
+Goalkeeping	حركات الحارس
+Celebrations	الاحتفال
+Reactions	ردود الفعل
+Injuries	حركات الإصابة
+Set Pieces	الكرات الثابتة
+14. الأنظمة التقنية للأنيميشن
+لازم يكون عندك:
+- Animation State Machine.
+- Animation Blend Trees.
+- Blend Spaces.
+- Inertialization.
+- Motion Matching عند توافر مكتبة مناسبة.
+- IK (Inverse Kinematics).
+- Foot IK.
+- Hand IK.
+- Ball Contact IK.
+- Root Motion Control.
+- Procedural Animation.
+- Pose Correction.
+- Animation Events.
+- Animation Warping.
+- Motion Transition Matching.
+- Upper/Lower Body Layering.
+مثال: نظام الاستلام
+بدلاً من تشغيل أنيميشن واحد لكل استلام:
+1. تحديد سرعة الكرة.
+2. تحديد اتجاه وصولها.
+3. تحديد اتجاه حركة اللاعب.
+4. اختيار القدم المناسبة.
+5. حساب زاوية الجسم.
+6. اختيار حركة الاستلام.
+7. تعديل موضع القدم باستخدام IK.
+8. الانتقال إلى حركة الجري أو التمرير.
+بهذا الشكل لن ترى نفس حركة الاستلام في كل مرة.
+
+ملاحظة مهمة: كثرة الأنيميشن وحدها لا تعني جودة. الأهم هو اختيار الحركة الصحيحة وتوقيتها وربطها بالفيزياء والتحكم.
+المستوى الرابع: ذكاء اللاعبين والتكتيكات AI & Tactics
+وده من أكبر الفروق بين لعبة فيها 22 لاعباً على الملعب ولعبة فيها فريقان بيلعبوا كرة قدم فعلاً.
+steamcommunity.com
+
+
+15. الذكاء الاصطناعي الهجومي
+المهاجمون لازم يفهموا:
+- متى يجروا خلف الدفاع.
+- متى يطلبوا الكرة.
+- متى يفتحوا مساحة.
+- متى يتراجعوا.
+- متى يغيروا مكانهم.
+- متى يدخلوا منطقة الجزاء.
+- متى يسحبوا المدافع.
+- متى يعملوا Overlap.
+- متى يعملوا Underlap.
+- متى يساندوا حامل الكرة.
+مثال
+عندما يمتلك لاعب الوسط الكرة:
+- الجناح الأيمن يتحرك في المساحة.
+- الجناح الأيسر يحافظ على عرض الملعب.
+- المهاجم يتحرك بين المدافعين.
+- لاعب الوسط الثاني يقدم خيار تمرير خلفي.
+- الظهير يقرر هل يتقدم أم يبقى للتغطية.
+ليس كل اللاعبين يركضون ناحية حامل الكرة!
+16. الذكاء الاصطناعي الدفاعي
+الأنظمة:
+- Defensive Shape.
+- Marking.
+- Zonal Marking.
+- Man Marking.
+- Pressing Triggers.
+- Defensive Line.
+- Compactness.
+- Covering.
+- Tracking Runners.
+- Interception Prediction.
+- Defensive Switching.
+- Recovery Runs.
+- Offside Trap.
+- Counter-Pressing.
+- Goal-Side Positioning.
+مثال
+لو الجناح المنافس دخل للعمق:
+- الظهير يقرر متابعته أو إغلاق المساحة.
+- لاعب الوسط يغطي المساحة التي تركها الظهير.
+- قلب الدفاع لا يترك موقعه بلا سبب.
+- الجناح المدافع يرجع لدعم الظهير.
+هذا هو الدفاع الجماعي.
+17. نظام الأدوار Player Roles
+لازم تفرق بين المركز والدور.
+
+المركز هو مكان اللاعب، والدور هو ما يفعله داخل النظام.
+
+مثلاً لاعب الوسط:
+- Deep-Lying Playmaker.
+- Box-to-Box.
+- Ball-Winning Midfielder.
+- Advanced Playmaker.
+- Mezzala.
+- Holding Midfielder.
+- Roaming Playmaker.
+والمهاجم:
+- Target Man.
+- Poacher.
+- False Nine.
+- Advanced Forward.
+- Pressing Forward.
+- Complete Forward.
+هذه الفكرة موجودة في اتجاهات تصميم FC IQ والأدوار، كما تدعم eFootball أساليب لعب جماعية متعددة مثل الاستحواذ والهجوم المرتد السريع. 
+Pitch Notes - Gameplay Deep Dive+1
+
+18. نظام التكتيكات Tactics Engine
+
+
+التشكيلات المطلوبة:
+- 4-3-3.
+- 4-4-2.
+- 4-2-3-1.
+- 4-3-2-1.
+- 3-5-2.
+- 3-4-3.
+- 5-3-2.
+- 4-1-4-1.
+- 4-2-2-2.
+لكن وجود التشكيل وحده لا يكفي.
+
+لازم نظام تكتيكي يحتوي على:
+المجموعة	الخيارات
+Attacking Style	استحواذ، مباشر، مرتد
+Build Up	قصير، مختلط، طويل
+Width	عرض الهجوم
+Depth	عمق الدفاع
+Pressing	ضغط منخفض أو مرتفع
+Defensive Line	خط الدفاع
+Compactness	تقارب اللاعبين
+Support Range	مسافة الدعم
+Transition	التحول الهجومي والدفاعي
+Marking	الرقابة
+Set Pieces	الكرات الثابتة
+Player Instructions	تعليمات فردية
+19. الذكاء التكتيكي المتقدم
+دي أنظمة ترفع اللعبة لمستوى أعلى:
+1. Tactical Awareness.
+2. Space Recognition.
+3. Passing Lane Recognition.
+4. Press Resistance.
+5. Risk Assessment.
+6. Opponent Analysis.
+7. Adaptive Tactics.
+8. Match State Awareness.
+9. Time Management.
+10. Fatigue-Based Decisions.
+11. Team Chemistry.
+12. Player Personality.
+13. Tactical Discipline.
+14. Role Switching.
+15. Dynamic Formation Changes.
+مثال: فريق متقدم بهدفين في الدقائق الأخيرة ممكن يقلل الضغط، ويحافظ على الاستحواذ، ويرجع خطوطه للخلف.
+
+لكن لا يتحول إلى 11 لاعباً واقفين أمام المرمى بشكل آلي.
+20. نظام التحكيم وقوانين كرة القدم
+steamcommunity.com
+
+
+من الأنظمة التي لا يجوز إهمالها:
+- Offside.
+- Active Offside.
+- Fouls.
+- Advantage Rule.
+- Handball.
+- Penalties.
+- Direct Free Kicks.
+- Indirect Free Kicks.
+- Yellow Cards.
+- Red Cards.
+- Second Yellow.
+- Throw-ins.
+- Goal Kicks.
+- Corner Kicks.
+- Goal Line Detection.
+- Ball Out of Bounds.
+- Substitutions.
+- Added Time.
+- Match Clock.
+- VAR-style presentation إن كانت ضمن نطاق اللعبة.
+لازم القواعد تكون جزءاً من منطق المباراة، مش مجرد مشاهد سينمائية.
+المستوى الخامس: الجرافيك والرسوميات Graphics
+
+
+
+
+
+
+
+11
+
+
+
+
+هنا لازم نفرق بين جودة الصورة وجودة الإحساس البصري.
+
+لعبة ممكن يكون عندها خامات 4K، لكن اللاعبين يتحركون بطريقة سيئة، وبالتالي اللعبة تبدو غير احترافية.
+21. نظام أجسام اللاعبين Character System
+كل لاعب يحتاج نموذجاً متكاملاً يتضمن:
+- Head Mesh.
+- Face Geometry.
+- Facial Features.
+- Body Proportions.
+- Height.
+- Weight.
+- Shoulder Width.
+- Arm Length.
+- Leg Length.
+- Muscle Definition.
+- Skin Material.
+- Hair.
+- Facial Hair.
+- Eye Materials.
+- Teeth.
+- Facial Rig.
+- Body Skeleton.
+fab.com
+
+
+الاختلاف بين اللاعبين
+مش المفروض يكون عندك جسم واحد وتغير لون القميص.
+
+لازم يكون عندك:
+- جسم قصير وممتلئ.
+- جسم طويل ونحيف.
+- جسم رياضي متوسط.
+- جسم قوي عضلي.
+- اختلاف شكل الكتفين.
+- اختلاف طول الأطراف.
+- اختلاف مركز الثقل.
+- اختلاف طريقة المشي والجري.
+ويجب أن تؤثر أبعاد الجسم على الحركة والتصادم والأنيميشن، وليس الشكل فقط.
+22. نظام الوجه Facial System
+- Face Sculpting.
+- Facial Rigging.
+- Facial Blend Shapes.
+- Eye Tracking.
+- Lip Movement.
+- Eyebrow Movement.
+- Facial Expressions.
+- Emotion States.
+- Sweat.
+- Skin Shading.
+- Hair Grooming.
+- LOD Facial Details.
+الهدف أن اللاعب لا يكون مجرد مجسم ثابت الوجه طوال المباراة.
+23. نظام الملابس والأطقم
+bureauklausalman.com
+
+
+- Jersey Mesh.
+- Cloth Simulation.
+- Fabric Stretch.
+- Cloth Wrinkles.
+- Shorts Simulation.
+- Socks.
+- Boots.
+- Shin Guards.
+- Number and Name.
+- Team Logos.
+- Kit Variants.
+- Wet Cloth Effects.
+- Cloth-Body Collision.
+24. نظام الملعب Stadium System
+forums.ea.com
+
+
+لازم الملعب يحتوي على:
+- Pitch Geometry.
+- Grass Rendering.
+- Touchlines.
+- Penalty Areas.
+- Goals.
+- Nets.
+- Goal Frames.
+- Corner Flags.
+- Stadium Stands.
+- Crowd.
+- LED Boards.
+- Dugouts.
+- Tunnel.
+- Referee Areas.
+- Stadium Roof.
+- Lighting Rigs.
+- Scoreboards.
+- Stadium Screens.
+- Stadium Branding.
+نظام الجمهور
+مش مطلوب كل مشجع يكون شخصية ثلاثية الأبعاد كاملة.
+
+يمكن استخدام نظام هجين:
+- مجموعات مجسمات 3D قريبة.
+- Instanced Crowd في المدرجات البعيدة.
+- Animated Crowd Loops.
+- Crowd Reaction Events.
+- Goal Celebration.
+- Whistle Reactions.
+- Chant Variations.
+- Home/Away Crowd Audio.
+ده يحقق مظهراً قوياً بدون استهلاك موارد غير ضروري.
+25. نظام الإضاءة والمواد
+الأنظمة:
+- PBR Materials.
+- Physically Based Lighting.
+- Global Illumination.
+- Screen Space Reflections.
+- Ambient Occlusion.
+- Shadow Maps.
+- Contact Shadows.
+- HDR.
+- Tone Mapping.
+- Bloom.
+- Motion Blur.
+- Depth of Field.
+- Volumetric Lighting.
+- Fog.
+- Exposure Control.
+- Dynamic Weather Lighting.
+مش لازم تفعّل كل التأثيرات في كل الأجهزة؛ لازم يكون عندك مستويات جودة.
+26. نظام العشب المتقدم
+ده مهم جداً لإحساس اللعبة.
+lg.com
+
+
+العشب يتكون من:
+1. Base Turf Material.
+2. Grass Blades.
+3. Grass Density.
+4. Grass Height Variation.
+5. Grass Direction.
+6. Wetness.
+7. Surface Roughness.
+8. Grass Compression.
+9. Foot Contact.
+10. Ball Contact.
+11. Pitch Wear.
+12. Grass Clipping.
+13. Surface Color Variation.
+14. Stadium Lighting Response.
+المهم: اللاعب لازم يبان وكأنه واقف فعلاً على الأرض، مش طاير فوق العشب.
+27. الكاميرات Camera System
+أنواع الكاميرات:
+- Broadcast Camera.
+- Wide Camera.
+- Stadium Camera.
+- Dynamic Camera.
+- Player Camera.
+- Goal Camera.
+- Replay Camera.
+- Cinematic Camera.
+- Penalty Camera.
+- Free Kick Camera.
+والأنظمة المساعدة:
+- Smooth Follow.
+- Ball Tracking.
+- Player Tracking.
+- Camera Collision.
+- Zoom Control.
+- Camera Rotation.
+- Camera Shake.
+- Replay Blending.
+- Camera Focus.
+- Dynamic Framing.
+الكاميرا يجب ألا تتحرك بطريقة تجعل المستخدم يفقد رؤية اللاعبين المهمين.
+28. نظام الإعادات Replay
+- Instant Replay.
+- Goal Replay.
+- Slow Motion.
+- Multiple Camera Angles.
+- Cinematic Replay.
+- Save Replay.
+- Replay Timeline.
+- Event-Based Replay.
+- Tactical Replay.
+- Highlight Generator.
+29. نظام الصوت Audio System
+airzen.fr
+
+
+الصوت في لعبة كرة القدم أكبر من مجرد موسيقى وتعليق.
+النظام	التفاصيل
+Ball Audio	صوت ركل الكرة وارتطامها
+Footsteps	خطوات اللاعبين
+Grass Audio	حركة القدم فوق العشب
+Collision Audio	أصوات الالتحامات
+Net Audio	اهتزاز الشبكة
+Crowd Audio	أصوات الجمهور
+Stadium Ambience	أجواء الملعب
+Commentary	التعليق
+Referee Audio	الصافرة
+Player Audio	صرخات اللاعبين
+Menu Audio	أصوات القوائم
+Music System	الموسيقى
+Spatial Audio	الصوت المكاني
+Dynamic Mixing	توزيع الصوت حسب الحدث
+نظام التعليق الذكي
+مش كل مرة يحصل هدف يقول نفس الجملة.
+
+يجب أن يتعرف على:
+- نوع الهدف.
+- هوية اللاعب.
+- أهمية المباراة.
+- توقيت الهدف.
+- النتيجة.
+- الفريق صاحب الأرض.
+- المنافسة.
+- تسلسل الأحداث.
+ويجب ألا يتحدث المعلق عن حدث لم يحدث فعلاً.
+المستوى السادس: أنظمة اللعبة الكاملة Game Modes & Management
+هنا يظهر فرق كبير بين لعبة عندها مباراة ممتعة ولعبة عندها تجربة متكاملة.
+30. نظام القائمة الرئيسية Main Menu
+chip.com.tr
+
+
+القائمة الرئيسية يجب أن تشمل:
+- Play.
+- Kick Off.
+- My Team.
+- Career.
+- Online.
+- Training.
+- Tournament.
+- Store.
+- Settings.
+- Profile.
+- News.
+- Events.
+- Rewards.
+مع:
+- انتقالات سلسة.
+- Background 3D.
+- Player Presentation.
+- Dynamic News.
+- Notifications.
+- Controller Navigation.
+- Keyboard Navigation.
+- Localization.
+31. نظام بناء الفريق Team Management
+onpsx.de
+
+
+الأنظمة المطلوبة:
+- Squad Management.
+- Starting XI.
+- Bench.
+- Reserves.
+- Formation Editor.
+- Player Positioning.
+- Captain Selection.
+- Set Piece Takers.
+- Penalty Takers.
+- Substitution Planning.
+- Team Instructions.
+- Player Instructions.
+- Squad Chemistry.
+- Team Rating.
+- Player Comparison.
+نقطة مهمة
+يجب أن يكون اللاعب نفسه موجوداً في مكتبة واحدة، ويمكن استخدامه في تشكيلات متعددة دون إنشاء نسخ مختلفة من هويته.
+32. نظام بطاقات اللاعبين Player Cards
+forum.donanimhaber.com
+
+
+كل لاعب يحتاج بيانات:
+البيانات	مثال
+PAC	السرعة
+ACC	التسارع
+SHO	التسديد
+PAS	التمرير
+DRI	المراوغة
+DEF	الدفاع
+PHY	القوة البدنية
+STA	التحمل
+CUR	الانحناء
+POS	التمركز
+BAL	التوازن
+AGI	الرشاقة
+REA	رد الفعل
+JUMP	القفز
+HEA	ضربات الرأس
+WFA	القدم الضعيفة
+بالإضافة إلى:
+- Player ID.
+- Name.
+- Age.
+- Height.
+- Weight.
+- Preferred Foot.
+- Position.
+- Secondary Positions.
+- Playstyle.
+- Skills.
+- Traits.
+- Potential.
+- Development.
+- Condition.
+- Form.
+- Injury Status.
+33. نظام المهارات والقدرات
+القدرات تنقسم إلى:
+
+Active Skills: تحتاج تنفيذ اللاعب لها.
+
+مثل:
+- Double Touch.
+- Flip Flap.
+- Marseille Turn.
+- Heel Trick.
+- Rabona.
+- Long Range Shooting.
+Passive Traits: تؤثر على طريقة اللعب.
+
+مثل:
+- First Touch Specialist.
+- Aerial Dominance.
+- Long Pass Specialist.
+- Outside Foot.
+- Press Resistance.
+- Finesse Specialist.
+- Defensive Awareness.
+والأهم أن هذه القدرات تغير نتيجة الأنظمة الفعلية، وليست مجرد أيقونات على البطاقة.
+34. نظام المتجر Store
+ezbuff.com
+
+
+- Player Packs.
+- Special Packs.
+- Weekly Packs.
+- Legends Packs.
+- Player Signings.
+- Coins.
+- Rewards.
+- Daily Offers.
+- Limited Offers.
+- Pack Animation.
+- Pack Opening.
+- Purchase History.
+- Inventory.
+- Item Validation.
+في النسخة الأولى، يمكن جعل شراء الباقات بالعملات داخل اللعبة فقط، مع نظام واضح لاحتمالات الحصول على اللاعبين وعدم وجود وعود مضللة.
+35. نظام التدريب Training
+allgame.es
+
+
+الأقسام:
+- Free Practice.
+- Passing Drills.
+- Shooting Drills.
+- Dribbling Drills.
+- Defending Drills.
+- Goalkeeping Drills.
+- Set Pieces.
+- Tactical Training.
+- Skill Challenges.
+- Tutorial System.
+- Training Progress.
+36. نظام Career Mode
+hobbyconsolas.com
+
+
+ده محتاج مشروع كبير لوحده.
+مهنة المدرب
+- اختيار النادي.
+- اختيار المدرب.
+- أهداف الإدارة.
+- الميزانية.
+- الانتقالات.
+- العقود.
+- تجديد العقود.
+- الرواتب.
+- الكشافون.
+- الأكاديمية.
+- تطوير اللاعبين.
+- تشكيلات الفريق.
+- التكتيكات.
+- إدارة المباريات.
+- المؤتمرات الصحفية.
+- معنويات اللاعبين.
+- علاقات اللاعبين.
+- إصابات الفريق.
+- البطولات.
+- ترتيب الدوري.
+- الإحصائيات.
+- تقييم الإدارة.
+- الاستقالة والإقالة.
+مهنة اللاعب
+- إنشاء اللاعب.
+- اختيار المركز.
+- تطوير المهارات.
+- التدريب.
+- المشاركة.
+- تقييم المباراة.
+- الانتقالات.
+- العقود.
+- الشهرة.
+- الجوائز.
+- المنتخب.
+- الإنجازات.
+- الإصابات.
+- التقدم المهني.
+37. نظام البطولات Competitions
+- League.
+- Cup.
+- Knockout.
+- Group Stage.
+- Home and Away.
+- International Tournament.
+- Custom Tournament.
+- Friendly.
+- Season.
+- League Table.
+- Goal Difference.
+- Tie Breakers.
+- Fixtures.
+- Results.
+- Tournament Bracket.
+38. نظام اللعب مع الأصدقاء Online
+note.com
+
+
+- Friend List.
+- Invite System.
+- Room Creation.
+- Matchmaking.
+- Private Matches.
+- Ranked Matches.
+- Casual Matches.
+- Co-op.
+- Spectator Mode.
+- Match Results.
+- Rematch.
+- Disconnect Recovery.
+- Reconnection.
+- Anti-Cheat.
+- Player Reports.
+الأنظمة التقنية
+- Authoritative Server.
+- Client Prediction.
+- Server Reconciliation.
+- State Synchronization.
+- Snapshot Interpolation.
+- Lag Compensation.
+- Packet Sequencing.
+- Match Validation.
+- Network Diagnostics.
+مهم: لو عايز تلعب مع صديق عبر الإنترنت، ما ينفعش تعتمد على مزامنة مواقع اللاعبين فقط؛ لازم يكون فيه نظام موحد لحالة المباراة، وحماية من التلاعب.
+39. نظام التحديثات والمحتوى
+لو عندك برنامج Studio على Windows متصل باللعبة، المفروض يكون فيه:
+- Player Editor.
+- Team Editor.
+- Kit Editor.
+- Stadium Editor.
+- Tournament Editor.
+- Pack Editor.
+- Event Editor.
+- Challenge Editor.
+- News Editor.
+- Commentary Editor.
+- Gameplay Configuration.
+- Content Versioning.
+- Validation.
+- Preview.
+- Staging.
+- Publishing.
+- Rollback.
+وده يخليك تضيف باقة لاعبين أو بطولة أو تحدي جديد من برنامج الإدارة دون الحاجة لإعادة بناء اللعبة بالكامل، طالما المحتوى مدعوم في اللعبة.
+المستوى السابع: مقارنة الهندسة الداخلية
+هنا بندخل في الجزء اللي اللاعب لا يراه، لكنه يحدد جودة اللعبة.
+40. أنظمة المحرك الداخلي
+النظام	وظيفته
+Game Loop	دورة تشغيل اللعبة
+Entity System	إدارة الكيانات
+Physics Runtime	الفيزياء
+Animation Runtime	الأنيميشن
+AI Runtime	الذكاء الاصطناعي
+Input System	التحكم
+Camera Runtime	الكاميرات
+Rendering Pipeline	الرسم
+Audio Engine	الصوت
+Gameplay State	حالة المباراة
+Event System	الأحداث
+Save System	الحفظ
+Replay System	الإعادات
+Networking	الشبكة
+Content Registry	تسجيل المحتوى
+Telemetry	قياس الأداء
+41. مثال على معمارية المباراة
+#chatgpt-mermaid-_r_mc_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_mc_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_mc_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_mc_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-_r_mc_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-_r_mc_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_mc_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_mc_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_mc_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_mc_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_mc_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_mc_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_mc_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_mc_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-_r_mc_ p{margin:0;}#chatgpt-mermaid-_r_mc_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_mc_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_mc_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_mc_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-_r_mc_ .label text,#chatgpt-mermaid-_r_mc_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_mc_ .node rect,#chatgpt-mermaid-_r_mc_ .node circle,#chatgpt-mermaid-_r_mc_ .node ellipse,#chatgpt-mermaid-_r_mc_ .node polygon,#chatgpt-mermaid-_r_mc_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-_r_mc_ .rough-node .label text,#chatgpt-mermaid-_r_mc_ .node .label text,#chatgpt-mermaid-_r_mc_ .image-shape .label,#chatgpt-mermaid-_r_mc_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-_r_mc_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-_r_mc_ .rough-node .label,#chatgpt-mermaid-_r_mc_ .node .label,#chatgpt-mermaid-_r_mc_ .image-shape .label,#chatgpt-mermaid-_r_mc_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-_r_mc_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-_r_mc_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_mc_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-_r_mc_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-_r_mc_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-_r_mc_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-_r_mc_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-_r_mc_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-_r_mc_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-_r_mc_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-_r_mc_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_mc_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-_r_mc_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-_r_mc_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-_r_mc_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-_r_mc_ .icon-shape,#chatgpt-mermaid-_r_mc_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-_r_mc_ .icon-shape p,#chatgpt-mermaid-_r_mc_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-_r_mc_ .icon-shape .label rect,#chatgpt-mermaid-_r_mc_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-_r_mc_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-_r_mc_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-_r_mc_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-_r_mc_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_mc_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_mc_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_mc_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_mc_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_mc_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_mc_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_mc_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_mc_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-_r_mc_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_mc_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_mc_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_mc_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_mc_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_mc_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_mc_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_mc_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-_r_mc_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-_r_mc_ .node tspan[font-weight="normal"],#chatgpt-mermaid-_r_mc_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-_r_mc_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-_r_mc_ .node rect,#chatgpt-mermaid-_r_mc_ .node circle,#chatgpt-mermaid-_r_mc_ .node ellipse,#chatgpt-mermaid-_r_mc_ .node polygon,#chatgpt-mermaid-_r_mc_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-_r_mc_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-_r_mc_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-_r_mc_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-_r_mc_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-_r_mc_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}Player InputInput InterpretationPlayer ControllerMovement & AnimationBall InteractionPhysics SimulationGameplay StateRules & RefereeTeam AICamera & AudioUI & Match EventsNetwork Synchronization
+
+
+
+
+
+كل نظام له مسؤولية واضحة، ويتواصل مع الأنظمة الأخرى عن طريق واجهات محددة.
+42. نظام البيانات Data Architecture
+لازم نفصل بين:
+- Player Database.
+- Team Database.
+- Formation Database.
+- Tactics Database.
+- Animation Database.
+- Stadium Database.
+- Competition Database.
+- Career Database.
+- Match Database.
+- Online Profile Database.
+- Content Database.
+مثلاً بطاقة اللاعب لا يجب أن تحتوي على كل منطق الحركة والأنيميشن الخاص به؛ بل تشير إلى خصائص وهوية يستخدمها محرك اللعب.
+43. نظام الاختبارات QA
+لعبة كرة القدم لا يكفي اختبارها بفتح المباراة والضغط على الأزرار.
+
+محتاج:
+- Unit Tests.
+- Physics Tests.
+- Animation Tests.
+- AI Tests.
+- Gameplay Tests.
+- Regression Tests.
+- Performance Tests.
+- Network Tests.
+- Save/Load Tests.
+- Tournament Tests.
+- Device Compatibility Tests.
+- Controller Tests.
+- Input Latency Tests.
+- Stress Tests.
+اختبارات فعلية مطلوبة
+الاختبار	النتيجة المطلوبة
+100 تمريرة	قياس الدقة والاختيار
+100 تسديدة	توزيع النتائج حسب المهارات
+1 ضد 1	اختلاف المواجهات
+90 دقيقة	عدم انهيار حالة المباراة
+22 لاعباً	ثبات الأداء
+100 مباراة AI	عدم تكرار سلوك واحد
+10,000 تصادم	استقرار الفيزياء
+انقطاع الإنترنت	استعادة الاتصال أو إنهاء آمن
+حفظ وتحميل	استعادة الحالة الصحيحة
+المستوى الثامن: ما الذي يميز كل لعبة فعلياً؟
+بعد تحليل الأنظمة، نقدر نحدد نقاط القوة التي تستحق الاستفادة منها.
+44. نقاط القوة والاختلاف
+PES / eFootball
+مرجع التحكم
+
+hot.game
+
+
+- بناء الهجمات.
+- التمرير وتحديد الاتجاه.
+- التحكم بالكرة.
+- المبارزات الفردية.
+- أساليب لعب الفريق.
+- اختلاف سرعة الحركة حسب اللاعب.
+المراجع: Konami: التحكم بالكرة وتحديثات الحركة.
+
+EA SPORTS FC
+مرجع التقديم
+
+gameresource.nl
+
+
+- تنوع الأنيميشن.
+- نظام أدوار اللاعبين.
+- تقديم المباريات.
+- الحركات الفردية.
+- أوضاع اللعب.
+- تطوير الحراس.
+المراجع: FC IQ وتفاصيل الحركة والمراوغة.
+
+UFL
+مرجع المنافسة
+
+uflgame.com
+
+
+- اللعب التنافسي.
+- بناء الفريق.
+- تطوير خصائص اللاعبين.
+- التحكم والاستجابة.
+- تحسين التمركز الهجومي.
+المراجع: تطوير UFL وتحديث ديسمبر 2026.
+
+
+المستوى التاسع: ما الذي يجب أن نبنيه في لعبتنا؟
+بالنسبة لمشروع CARTOON FOOTBALL، أنا لا أنصح بنسخ لعبة واحدة بالكامل.
+
+الأفضل بناء هوية لعب خاصة بنا، مستفيدة من نقاط القوة المختلفة.
+CARTOON FOOTBALL — التصميم المستهدف
+pushsquare.com
+
+
+فلسفة اللعبة
+
+رسوميات كرتونية احترافية، لكن فيزياء وتحكم وتكتيكات بمستوى محاكاة كرة القدم.
+
+أولويات الجيم بلاي
+1. فيزياء كرة مستقلة ومتطورة.
+2. تحكم دقيق بالأنالوج والاتجاه.
+3. اختلاف حقيقي بين اللاعبين.
+4. مراوغة وFirst Touch متقدمان.
+5. ذكاء اصطناعي تكتيكي جماعي.
+6. أنيميشن متصل بالفيزياء والتحكم.
+7. حارس مرمى مستقل الذكاء.
+8. نظام مباريات متكامل وقوانين صحيحة.
+أولويات بقية اللعبة
+- قوائم احترافية.
+- My Team.
+- Career Mode.
+- Store وPacks.
+- تدريب.
+- بطولات.
+- Online وFriend Match.
+- Windows Studio.
+- تحديثات المحتوى.
+
+المستوى العاشر: ترتيب التنفيذ الصحيح
+أهم حاجة: لا نبدأ ببناء 5000 نظام في نفس الوقت. نحتاج نثبت جودة الأساس، ثم نوسع اللعبة.
+المرحلة	الأنظمة	معيار النجاح
+1	المحرك والمباراة	مباراة قابلة للعب
+2	الحركة والفيزياء	حركة طبيعية وملامسة صحيحة
+3	التمرير والتسديد	تحكم موثوق
+4	المراوغة والافتكاك	مواجهات ممتعة
+5	الأنيميشن	انتقالات طبيعية
+6	AI والتكتيكات	فريق يتصرف جماعياً
+7	الحارس والتحكيم	مباراة مكتملة
+8	الجرافيك والملعب	جودة بصرية متقدمة
+9	القوائم والفريق	تجربة متكاملة
+10	Career والبطولات	محتوى طويل الأمد
+11	Online	مباريات أصدقاء مستقرة
+12	Studio	إدارة ونشر المحتوى
+13	التحسين والإصدار	نسخة إنتاجية مختبرة
+كل مرحلة لازم تنتهي بنسخة Windows قابلة للتشغيل والاختبار، وبعدها ننتقل للمرحلة التالية.
+الخلاصة الأهم: ما الذي يجعل لعبة كرة القدم ممتعة؟
+في رأيي، هناك خمس طبقات إذا لم تعمل معاً فلن تنجح اللعبة مهما كان حجمها:
+5 ركائز أساسية
+1. Control — التحكم
+
+اللاعب ينفذ ما يقصده المستخدم بدقة.
+
+2. Physics — الفيزياء
+
+الكرة واللاعبون يتفاعلون بصورة منطقية.
+
+3. Intelligence — الذكاء
+
+اللاعبون يفهمون المواقف ويتخذون قرارات مناسبة.
+
+4. Animation — الحركة
+
+كل قرار يظهر بصرياً بصورة طبيعية.
+
+5. Balance — التوازن
+
+لا يوجد نظام قوي لدرجة أنه يلغي قيمة الأنظمة الأخرى.
+
+
+نقطة هندسية مهمة جداً

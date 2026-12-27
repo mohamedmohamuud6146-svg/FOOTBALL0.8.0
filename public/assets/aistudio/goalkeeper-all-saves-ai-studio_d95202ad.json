@@ -1,0 +1,4726 @@
+{
+  "format": "google-ai-studio-multimodal-motion-v1",
+  "createdAt": "2026-12-23T16:34:23.044Z",
+  "recommendedUseInGoogleAIStudio": [
+    "ارفع هذا الملف في Google AI Studio ضمن المحادثة أو انسخه في System Instructions",
+    "يمكنك استخدامه لتوليد تعليق رياضي، تحليل ميكانيكي حيوي للحراس، أو توليد رسوم/أكواد مشابهة عبر Gemini"
+  ],
+  "geminiSystemInstruction": "You are an expert football goalkeeper biomechanics & 2D/3D sports animation AI. Analyze or extend the provided skeletal forward-kinematics keyframes (1000x562 FIFA-proportioned goal stage) and ball trajectories.",
+  "stageCoordinateSystem": {
+    "width": 1000,
+    "height": 562,
+    "goalLineY": 395,
+    "goalPostsX": [
+      245,
+      755
+    ],
+    "crossbarY": 225,
+    "anatomyProportionsPx": {
+      "spineLen": 52,
+      "neckLen": 11,
+      "headRadius": 13.5,
+      "shoulderHalfW": 16.5,
+      "hipHalfW": 10.5,
+      "upperArmLen": 31,
+      "forearmLen": 29,
+      "thighLen": 41,
+      "shinLen": 39
+    }
+  },
+  "activeKitTheme": {
+    "id": "emerald-pro",
+    "nameAr": "أخضر نيون احترافي",
+    "jerseyPrimary": "#10b981",
+    "jerseySecondary": "#047857",
+    "jerseyAccent": "#a7f3d0",
+    "shortsColor": "#064e3b",
+    "socksColor": "#059669",
+    "glovePalm": "#f8fafc",
+    "gloveBack": "#34d399",
+    "bootColor": "#0f172a"
+  },
+  "saves": [
+    {
+      "id": "top-corner-fly",
+      "titleAr": "التصدي الطائر للزاوية العليا",
+      "titleEn": "Top Corner Flying Save",
+      "category": "طائر",
+      "difficulty": "أسطوري",
+      "durationMs": 2200,
+      "impactT": 0.56,
+      "contactType": "one-hand",
+      "descriptionAr": "طيران أفقي كامل نحو المقص العلوي لإبعاد تسديدة مقوسة في الزاوية التسعين.",
+      "biomechanicsAr": "دفع انفجاري بالساق القريبة، إطالة كاملة للذراع العلوية، وتدوير الجذع لامتصاص الصدمة عند الهبوط.",
+      "poseKeyframes": [
+        {
+          "t": 0,
+          "phase": "التأهب والتركيز",
+          "hipX": 500,
+          "hipY": 319,
+          "torsoTilt": 0,
+          "bodyTwist": 0,
+          "headTilt": 0,
+          "lShoulder": -32,
+          "lElbow": 68,
+          "rShoulder": 32,
+          "rElbow": 68,
+          "lHip": -18,
+          "lKnee": 28,
+          "rHip": 18,
+          "rKnee": 28,
+          "handState": "open"
+        },
+        {
+          "t": 0.2,
+          "phase": "خطوة التحميل والدفع",
+          "hipX": 525,
+          "hipY": 332,
+          "torsoTilt": 20,
+          "bodyTwist": 0.35,
+          "headTilt": 12,
+          "lShoulder": -48,
+          "lElbow": 75,
+          "rShoulder": 55,
+          "rElbow": 55,
+          "lHip": -25,
+          "lKnee": 42,
+          "rHip": 34,
+          "rKnee": 48,
+          "handState": "open"
+        },
+        {
+          "t": 0.38,
+          "phase": "الانطلاق في الهواء",
+          "hipX": 568,
+          "hipY": 292,
+          "torsoTilt": 54,
+          "bodyTwist": 0.65,
+          "headTilt": 28,
+          "lShoulder": -120,
+          "lElbow": 40,
+          "rShoulder": 155,
+          "rElbow": 18,
+          "lHip": -12,
+          "lKnee": 22,
+          "rHip": 15,
+          "rKnee": 28,
+          "handState": "open"
+        },
+        {
+          "t": 0.56,
+          "phase": "ذروة الامتداد والتصدي",
+          "hipX": 604,
+          "hipY": 276,
+          "torsoTilt": 74,
+          "bodyTwist": 0.78,
+          "headTilt": 38,
+          "lShoulder": -145,
+          "lElbow": 26,
+          "rShoulder": 178,
+          "rElbow": 6,
+          "lHip": -6,
+          "lKnee": 12,
+          "rHip": 10,
+          "rKnee": 18,
+          "handState": "open"
+        },
+        {
+          "t": 0.76,
+          "phase": "بداية الهبوط الآمن",
+          "hipX": 642,
+          "hipY": 336,
+          "torsoTilt": 84,
+          "bodyTwist": 0.8,
+          "headTilt": 45,
+          "lShoulder": -110,
+          "lElbow": 55,
+          "rShoulder": 155,
+          "rElbow": 28,
+          "lHip": -15,
+          "lKnee": 35,
+          "rHip": 18,
+          "rKnee": 40,
+          "handState": "open"
+        },
+        {
+          "t": 1,
+          "phase": "الارتطام بالعشب والتأمين",
+          "hipX": 660,
+          "hipY": 378,
+          "torsoTilt": 88,
+          "bodyTwist": 0.75,
+          "headTilt": 55,
+          "lShoulder": -70,
+          "lElbow": 75,
+          "rShoulder": 135,
+          "rElbow": 45,
+          "lHip": -10,
+          "lKnee": 45,
+          "rHip": 20,
+          "rKnee": 55,
+          "handState": "fist"
+        }
+      ],
+      "ballKeyframes": [
+        {
+          "t": 0,
+          "x": 350,
+          "y": 470,
+          "scale": 0.45,
+          "spin": 0
+        },
+        {
+          "t": 0.25,
+          "x": 485,
+          "y": 345,
+          "scale": 0.65,
+          "spin": 220
+        },
+        {
+          "t": 0.42,
+          "x": 615,
+          "y": 275,
+          "scale": 0.85,
+          "spin": 420
+        },
+        {
+          "t": 0.56,
+          "x": 726,
+          "y": 244,
+          "scale": 1,
+          "spin": 600
+        },
+        {
+          "t": 0.75,
+          "x": 805,
+          "y": 175,
+          "scale": 1.06,
+          "spin": 900
+        },
+        {
+          "t": 1,
+          "x": 890,
+          "y": 115,
+          "scale": 1.12,
+          "spin": 1250
+        }
+      ],
+      "sampledWorldFrames": [
+        {
+          "frameIndex": 0,
+          "t": 0,
+          "phase": "التأهب والتركيز",
+          "ball": {
+            "x": 350,
+            "y": 470,
+            "scale": 0.45
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 319
+            },
+            "head": {
+              "x": 500,
+              "y": 249
+            },
+            "lHand": {
+              "x": 484,
+              "y": 317
+            },
+            "rHand": {
+              "x": 516,
+              "y": 317
+            },
+            "lFoot": {
+              "x": 484,
+              "y": 396
+            },
+            "rFoot": {
+              "x": 516,
+              "y": 396
+            }
+          }
+        },
+        {
+          "frameIndex": 1,
+          "t": 0.091,
+          "phase": "التأهب والتركيز",
+          "ball": {
+            "x": 399,
+            "y": 425,
+            "scale": 0.52
+          },
+          "joints": {
+            "hip": {
+              "x": 511,
+              "y": 325
+            },
+            "head": {
+              "x": 520,
+              "y": 255
+            },
+            "lHand": {
+              "x": 493,
+              "y": 318
+            },
+            "rHand": {
+              "x": 536,
+              "y": 327
+            },
+            "lFoot": {
+              "x": 484,
+              "y": 398
+            },
+            "rFoot": {
+              "x": 518,
+              "y": 402
+            }
+          }
+        },
+        {
+          "frameIndex": 2,
+          "t": 0.182,
+          "phase": "خطوة التحميل والدفع",
+          "ball": {
+            "x": 448,
+            "y": 379,
+            "scale": 0.6
+          },
+          "joints": {
+            "hip": {
+              "x": 524,
+              "y": 332
+            },
+            "head": {
+              "x": 546,
+              "y": 265
+            },
+            "lHand": {
+              "x": 505,
+              "y": 319
+            },
+            "rHand": {
+              "x": 562,
+              "y": 340
+            },
+            "lFoot": {
+              "x": 486,
+              "y": 397
+            },
+            "rFoot": {
+              "x": 521,
+              "y": 407
+            }
+          }
+        },
+        {
+          "frameIndex": 3,
+          "t": 0.273,
+          "phase": "خطوة التحميل والدفع",
+          "ball": {
+            "x": 502,
+            "y": 336,
+            "scale": 0.68
+          },
+          "joints": {
+            "hip": {
+              "x": 540,
+              "y": 318
+            },
+            "head": {
+              "x": 574,
+              "y": 256
+            },
+            "lHand": {
+              "x": 508,
+              "y": 280
+            },
+            "rHand": {
+              "x": 613,
+              "y": 324
+            },
+            "lFoot": {
+              "x": 490,
+              "y": 376
+            },
+            "rFoot": {
+              "x": 515,
+              "y": 390
+            }
+          }
+        },
+        {
+          "frameIndex": 4,
+          "t": 0.364,
+          "phase": "الانطلاق في الهواء",
+          "ball": {
+            "x": 572,
+            "y": 298,
+            "scale": 0.78
+          },
+          "joints": {
+            "hip": {
+              "x": 567,
+              "y": 293
+            },
+            "head": {
+              "x": 617,
+              "y": 245
+            },
+            "lHand": {
+              "x": 576,
+              "y": 204
+            },
+            "rHand": {
+              "x": 674,
+              "y": 269
+            },
+            "lFoot": {
+              "x": 499,
+              "y": 333
+            },
+            "rFoot": {
+              "x": 510,
+              "y": 346
+            }
+          }
+        },
+        {
+          "frameIndex": 5,
+          "t": 0.455,
+          "phase": "الانطلاق في الهواء",
+          "ball": {
+            "x": 642,
+            "y": 267,
+            "scale": 0.89
+          },
+          "joints": {
+            "hip": {
+              "x": 581,
+              "y": 286
+            },
+            "head": {
+              "x": 637,
+              "y": 246
+            },
+            "lHand": {
+              "x": 617,
+              "y": 196
+            },
+            "rHand": {
+              "x": 691,
+              "y": 264
+            },
+            "lFoot": {
+              "x": 509,
+              "y": 318
+            },
+            "rFoot": {
+              "x": 516,
+              "y": 330
+            }
+          }
+        },
+        {
+          "frameIndex": 6,
+          "t": 0.545,
+          "phase": "ذروة الامتداد والتصدي",
+          "ball": {
+            "x": 714,
+            "y": 247,
+            "scale": 0.98
+          },
+          "joints": {
+            "hip": {
+              "x": 603,
+              "y": 276
+            },
+            "head": {
+              "x": 665,
+              "y": 247
+            },
+            "lHand": {
+              "x": 676,
+              "y": 201
+            },
+            "rHand": {
+              "x": 714,
+              "y": 258
+            },
+            "lFoot": {
+              "x": 525,
+              "y": 293
+            },
+            "rFoot": {
+              "x": 530,
+              "y": 305
+            }
+          }
+        },
+        {
+          "frameIndex": 7,
+          "t": 0.636,
+          "phase": "ذروة الامتداد والتصدي",
+          "ball": {
+            "x": 758,
+            "y": 216,
+            "scale": 1.02
+          },
+          "joints": {
+            "hip": {
+              "x": 616,
+              "y": 296
+            },
+            "head": {
+              "x": 679,
+              "y": 270
+            },
+            "lHand": {
+              "x": 679,
+              "y": 220
+            },
+            "rHand": {
+              "x": 728,
+              "y": 296
+            },
+            "lFoot": {
+              "x": 538,
+              "y": 308
+            },
+            "rFoot": {
+              "x": 542,
+              "y": 318
+            }
+          }
+        },
+        {
+          "frameIndex": 8,
+          "t": 0.727,
+          "phase": "بداية الهبوط الآمن",
+          "ball": {
+            "x": 796,
+            "y": 183,
+            "scale": 1.05
+          },
+          "joints": {
+            "hip": {
+              "x": 639,
+              "y": 332
+            },
+            "head": {
+              "x": 704,
+              "y": 312
+            },
+            "lHand": {
+              "x": 681,
+              "y": 264
+            },
+            "rHand": {
+              "x": 743,
+              "y": 363
+            },
+            "lFoot": {
+              "x": 563,
+              "y": 338
+            },
+            "rFoot": {
+              "x": 565,
+              "y": 344
+            }
+          }
+        },
+        {
+          "frameIndex": 9,
+          "t": 0.818,
+          "phase": "بداية الهبوط الآمن",
+          "ball": {
+            "x": 828,
+            "y": 159,
+            "scale": 1.08
+          },
+          "joints": {
+            "hip": {
+              "x": 645,
+              "y": 342
+            },
+            "head": {
+              "x": 710,
+              "y": 325
+            },
+            "lHand": {
+              "x": 678,
+              "y": 279
+            },
+            "rHand": {
+              "x": 743,
+              "y": 381
+            },
+            "lFoot": {
+              "x": 569,
+              "y": 349
+            },
+            "rFoot": {
+              "x": 571,
+              "y": 352
+            }
+          }
+        },
+        {
+          "frameIndex": 10,
+          "t": 0.909,
+          "phase": "بداية الهبوط الآمن",
+          "ball": {
+            "x": 859,
+            "y": 137,
+            "scale": 1.1
+          },
+          "joints": {
+            "hip": {
+              "x": 654,
+              "y": 364
+            },
+            "head": {
+              "x": 721,
+              "y": 350
+            },
+            "lHand": {
+              "x": 672,
+              "y": 317
+            },
+            "rHand": {
+              "x": 740,
+              "y": 416
+            },
+            "lFoot": {
+              "x": 581,
+              "y": 375
+            },
+            "rFoot": {
+              "x": 582,
+              "y": 368
+            }
+          }
+        },
+        {
+          "frameIndex": 11,
+          "t": 1,
+          "phase": "الارتطام بالعشب والتأمين",
+          "ball": {
+            "x": 890,
+            "y": 115,
+            "scale": 1.12
+          },
+          "joints": {
+            "hip": {
+              "x": 660,
+              "y": 378
+            },
+            "head": {
+              "x": 727,
+              "y": 366
+            },
+            "lHand": {
+              "x": 671,
+              "y": 342
+            },
+            "rHand": {
+              "x": 736,
+              "y": 435
+            },
+            "lFoot": {
+              "x": 588,
+              "y": 390
+            },
+            "rFoot": {
+              "x": 589,
+              "y": 378
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "low-ground-dive",
+      "titleAr": "التصدي الأرضي السريع",
+      "titleEn": "Low Ground Dive",
+      "category": "أرضي",
+      "difficulty": "عالي",
+      "durationMs": 2000,
+      "impactT": 0.54,
+      "contactType": "hands",
+      "descriptionAr": "انهيار سريع للجسم مع تمدد جانبي ملاصق للأرض لإبعاد كرة زاحفة من القائم البعيد.",
+      "biomechanicsAr": "ثني الركبتين لإزالة الوزن (Collapse Dive) والاندفاع الأفقي السريع مع بسط الذراع السفلية أولاً.",
+      "poseKeyframes": [
+        {
+          "t": 0,
+          "phase": "وقفة التأهب المنخفضة",
+          "hipX": 500,
+          "hipY": 322,
+          "torsoTilt": 0,
+          "bodyTwist": 0,
+          "headTilt": 0,
+          "lShoulder": -35,
+          "lElbow": 70,
+          "rShoulder": 35,
+          "rElbow": 70,
+          "lHip": -22,
+          "lKnee": 34,
+          "rHip": 22,
+          "rKnee": 34,
+          "handState": "open"
+        },
+        {
+          "t": 0.18,
+          "phase": "كسر الاتزان والانهيار",
+          "hipX": 472,
+          "hipY": 348,
+          "torsoTilt": -32,
+          "bodyTwist": -0.45,
+          "headTilt": -18,
+          "lShoulder": -65,
+          "lElbow": 48,
+          "rShoulder": 42,
+          "rElbow": 78,
+          "lHip": -35,
+          "lKnee": 55,
+          "rHip": 20,
+          "rKnee": 45,
+          "handState": "open"
+        },
+        {
+          "t": 0.38,
+          "phase": "التمدد الأرضي السريع",
+          "hipX": 426,
+          "hipY": 372,
+          "torsoTilt": -72,
+          "bodyTwist": -0.75,
+          "headTilt": -42,
+          "lShoulder": -158,
+          "lElbow": 14,
+          "rShoulder": 138,
+          "rElbow": 38,
+          "lHip": -10,
+          "lKnee": 24,
+          "rHip": 16,
+          "rKnee": 36,
+          "handState": "open"
+        },
+        {
+          "t": 0.54,
+          "phase": "التصدي عند القائم",
+          "hipX": 394,
+          "hipY": 380,
+          "torsoTilt": -86,
+          "bodyTwist": -0.82,
+          "headTilt": -54,
+          "lShoulder": -176,
+          "lElbow": 6,
+          "rShoulder": 158,
+          "rElbow": 24,
+          "lHip": -4,
+          "lKnee": 14,
+          "rHip": 12,
+          "rKnee": 28,
+          "handState": "open"
+        },
+        {
+          "t": 0.8,
+          "phase": "الزحلقة والالتفاف",
+          "hipX": 365,
+          "hipY": 384,
+          "torsoTilt": -89,
+          "bodyTwist": -0.8,
+          "headTilt": -58,
+          "lShoulder": -150,
+          "lElbow": 34,
+          "rShoulder": 132,
+          "rElbow": 48,
+          "lHip": -8,
+          "lKnee": 26,
+          "rHip": 22,
+          "rKnee": 48,
+          "handState": "fist"
+        },
+        {
+          "t": 1,
+          "phase": "التمركز بعد الإبعاد",
+          "hipX": 356,
+          "hipY": 384,
+          "torsoTilt": -82,
+          "bodyTwist": -0.65,
+          "headTilt": -45,
+          "lShoulder": -115,
+          "lElbow": 60,
+          "rShoulder": 95,
+          "rElbow": 68,
+          "lHip": -14,
+          "lKnee": 40,
+          "rHip": 26,
+          "rKnee": 62,
+          "handState": "open"
+        }
+      ],
+      "ballKeyframes": [
+        {
+          "t": 0,
+          "x": 640,
+          "y": 465,
+          "scale": 0.48,
+          "spin": 0
+        },
+        {
+          "t": 0.25,
+          "x": 480,
+          "y": 425,
+          "scale": 0.72,
+          "spin": -240
+        },
+        {
+          "t": 0.42,
+          "x": 355,
+          "y": 398,
+          "scale": 0.88,
+          "spin": -450
+        },
+        {
+          "t": 0.54,
+          "x": 268,
+          "y": 381,
+          "scale": 1,
+          "spin": -650
+        },
+        {
+          "t": 0.76,
+          "x": 185,
+          "y": 355,
+          "scale": 1.06,
+          "spin": -960
+        },
+        {
+          "t": 1,
+          "x": 105,
+          "y": 332,
+          "scale": 1.1,
+          "spin": -1300
+        }
+      ],
+      "sampledWorldFrames": [
+        {
+          "frameIndex": 0,
+          "t": 0,
+          "phase": "وقفة التأهب المنخفضة",
+          "ball": {
+            "x": 640,
+            "y": 465,
+            "scale": 0.48
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 322
+            },
+            "head": {
+              "x": 500,
+              "y": 252
+            },
+            "lHand": {
+              "x": 482,
+              "y": 319
+            },
+            "rHand": {
+              "x": 518,
+              "y": 319
+            },
+            "lFoot": {
+              "x": 482,
+              "y": 398
+            },
+            "rFoot": {
+              "x": 518,
+              "y": 398
+            }
+          }
+        },
+        {
+          "frameIndex": 1,
+          "t": 0.091,
+          "phase": "وقفة التأهب المنخفضة",
+          "ball": {
+            "x": 582,
+            "y": 450,
+            "scale": 0.57
+          },
+          "joints": {
+            "hip": {
+              "x": 486,
+              "y": 335
+            },
+            "head": {
+              "x": 468,
+              "y": 267
+            },
+            "lHand": {
+              "x": 453,
+              "y": 341
+            },
+            "rHand": {
+              "x": 501,
+              "y": 327
+            },
+            "lFoot": {
+              "x": 489,
+              "y": 411
+            },
+            "rFoot": {
+              "x": 518,
+              "y": 404
+            }
+          }
+        },
+        {
+          "frameIndex": 2,
+          "t": 0.182,
+          "phase": "كسر الاتزان والانهيار",
+          "ball": {
+            "x": 524,
+            "y": 436,
+            "scale": 0.65
+          },
+          "joints": {
+            "hip": {
+              "x": 472,
+              "y": 348
+            },
+            "head": {
+              "x": 439,
+              "y": 286
+            },
+            "lHand": {
+              "x": 425,
+              "y": 364
+            },
+            "rHand": {
+              "x": 482,
+              "y": 335
+            },
+            "lFoot": {
+              "x": 494,
+              "y": 417
+            },
+            "rFoot": {
+              "x": 515,
+              "y": 408
+            }
+          }
+        },
+        {
+          "frameIndex": 3,
+          "t": 0.273,
+          "phase": "كسر الاتزان والانهيار",
+          "ball": {
+            "x": 463,
+            "y": 421,
+            "scale": 0.74
+          },
+          "joints": {
+            "hip": {
+              "x": 452,
+              "y": 359
+            },
+            "head": {
+              "x": 403,
+              "y": 309
+            },
+            "lHand": {
+              "x": 367,
+              "y": 377
+            },
+            "rHand": {
+              "x": 469,
+              "y": 303
+            },
+            "lFoot": {
+              "x": 501,
+              "y": 416
+            },
+            "rFoot": {
+              "x": 512,
+              "y": 404
+            }
+          }
+        },
+        {
+          "frameIndex": 4,
+          "t": 0.364,
+          "phase": "التمدد الأرضي السريع",
+          "ball": {
+            "x": 396,
+            "y": 407,
+            "scale": 0.83
+          },
+          "joints": {
+            "hip": {
+              "x": 427,
+              "y": 372
+            },
+            "head": {
+              "x": 365,
+              "y": 341
+            },
+            "lHand": {
+              "x": 317,
+              "y": 376
+            },
+            "rHand": {
+              "x": 372,
+              "y": 290
+            },
+            "lFoot": {
+              "x": 500,
+              "y": 400
+            },
+            "rFoot": {
+              "x": 500,
+              "y": 393
+            }
+          }
+        },
+        {
+          "frameIndex": 5,
+          "t": 0.455,
+          "phase": "التمدد الأرضي السريع",
+          "ball": {
+            "x": 330,
+            "y": 393,
+            "scale": 0.91
+          },
+          "joints": {
+            "hip": {
+              "x": 412,
+              "y": 376
+            },
+            "head": {
+              "x": 347,
+              "y": 353
+            },
+            "lHand": {
+              "x": 300,
+              "y": 381
+            },
+            "rHand": {
+              "x": 334,
+              "y": 307
+            },
+            "lFoot": {
+              "x": 488,
+              "y": 394
+            },
+            "rFoot": {
+              "x": 487,
+              "y": 388
+            }
+          }
+        },
+        {
+          "frameIndex": 6,
+          "t": 0.545,
+          "phase": "التصدي عند القائم",
+          "ball": {
+            "x": 266,
+            "y": 380,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 394,
+              "y": 380
+            },
+            "head": {
+              "x": 327,
+              "y": 366
+            },
+            "lHand": {
+              "x": 282,
+              "y": 388
+            },
+            "rHand": {
+              "x": 296,
+              "y": 332
+            },
+            "lFoot": {
+              "x": 473,
+              "y": 387
+            },
+            "rFoot": {
+              "x": 472,
+              "y": 382
+            }
+          }
+        },
+        {
+          "frameIndex": 7,
+          "t": 0.636,
+          "phase": "التصدي عند القائم",
+          "ball": {
+            "x": 232,
+            "y": 370,
+            "scale": 1.03
+          },
+          "joints": {
+            "hip": {
+              "x": 385,
+              "y": 381
+            },
+            "head": {
+              "x": 318,
+              "y": 368
+            },
+            "lHand": {
+              "x": 275,
+              "y": 403
+            },
+            "rHand": {
+              "x": 295,
+              "y": 327
+            },
+            "lFoot": {
+              "x": 464,
+              "y": 386
+            },
+            "rFoot": {
+              "x": 461,
+              "y": 382
+            }
+          }
+        },
+        {
+          "frameIndex": 8,
+          "t": 0.727,
+          "phase": "الزحلقة والالتفاف",
+          "ball": {
+            "x": 197,
+            "y": 359,
+            "scale": 1.05
+          },
+          "joints": {
+            "hip": {
+              "x": 371,
+              "y": 383
+            },
+            "head": {
+              "x": 303,
+              "y": 372
+            },
+            "lHand": {
+              "x": 272,
+              "y": 425
+            },
+            "rHand": {
+              "x": 296,
+              "y": 323
+            },
+            "lFoot": {
+              "x": 449,
+              "y": 385
+            },
+            "rFoot": {
+              "x": 445,
+              "y": 382
+            }
+          }
+        },
+        {
+          "frameIndex": 9,
+          "t": 0.818,
+          "phase": "الزحلقة والالتفاف",
+          "ball": {
+            "x": 166,
+            "y": 349,
+            "scale": 1.07
+          },
+          "joints": {
+            "hip": {
+              "x": 365,
+              "y": 384
+            },
+            "head": {
+              "x": 297,
+              "y": 373
+            },
+            "lHand": {
+              "x": 273,
+              "y": 433
+            },
+            "rHand": {
+              "x": 297,
+              "y": 322
+            },
+            "lFoot": {
+              "x": 442,
+              "y": 385
+            },
+            "rFoot": {
+              "x": 438,
+              "y": 382
+            }
+          }
+        },
+        {
+          "frameIndex": 10,
+          "t": 0.909,
+          "phase": "الزحلقة والالتفاف",
+          "ball": {
+            "x": 135,
+            "y": 341,
+            "scale": 1.08
+          },
+          "joints": {
+            "hip": {
+              "x": 360,
+              "y": 384
+            },
+            "head": {
+              "x": 294,
+              "y": 368
+            },
+            "lHand": {
+              "x": 287,
+              "y": 439
+            },
+            "rHand": {
+              "x": 320,
+              "y": 319
+            },
+            "lFoot": {
+              "x": 436,
+              "y": 390
+            },
+            "rFoot": {
+              "x": 430,
+              "y": 388
+            }
+          }
+        },
+        {
+          "frameIndex": 11,
+          "t": 1,
+          "phase": "التمركز بعد الإبعاد",
+          "ball": {
+            "x": 105,
+            "y": 332,
+            "scale": 1.1
+          },
+          "joints": {
+            "hip": {
+              "x": 356,
+              "y": 384
+            },
+            "head": {
+              "x": 291,
+              "y": 364
+            },
+            "lHand": {
+              "x": 299,
+              "y": 438
+            },
+            "rHand": {
+              "x": 335,
+              "y": 327
+            },
+            "lFoot": {
+              "x": 430,
+              "y": 394
+            },
+            "rFoot": {
+              "x": 424,
+              "y": 392
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kick-split-block",
+      "titleAr": "التصدي بالقدمين (إغلاق الزاوية)",
+      "titleEn": "1v1 Reflex Kick Save",
+      "category": "رد فعل",
+      "difficulty": "عالي",
+      "durationMs": 1850,
+      "impactT": 0.5,
+      "contactType": "feet",
+      "descriptionAr": "توسيع قاعدة الجسم بحركة انقسامية سريعة لصد تسديدة قريبة بالقدم والساق.",
+      "biomechanicsAr": "فتح الحوض بزاوية 115 درجة، إبقاء الصدر منتصباً لإغلاق المساحة، ورد فعل فوري بمفصل الكاحل.",
+      "poseKeyframes": [
+        {
+          "t": 0,
+          "phase": "مواجهة المهاجم",
+          "hipX": 500,
+          "hipY": 319,
+          "torsoTilt": 0,
+          "bodyTwist": 0,
+          "headTilt": 0,
+          "lShoulder": -34,
+          "lElbow": 66,
+          "rShoulder": 34,
+          "rElbow": 66,
+          "lHip": -18,
+          "lKnee": 26,
+          "rHip": 18,
+          "rKnee": 26,
+          "handState": "open"
+        },
+        {
+          "t": 0.24,
+          "phase": "تقديم خطوة الإغلاق",
+          "hipX": 502,
+          "hipY": 330,
+          "torsoTilt": -4,
+          "bodyTwist": 0.15,
+          "headTilt": 4,
+          "lShoulder": -68,
+          "lElbow": 38,
+          "rShoulder": 68,
+          "rElbow": 38,
+          "lHip": -32,
+          "lKnee": 30,
+          "rHip": 34,
+          "rKnee": 28,
+          "handState": "open"
+        },
+        {
+          "t": 0.5,
+          "phase": "مد الساق والتصدي بالقدم",
+          "hipX": 505,
+          "hipY": 354,
+          "torsoTilt": -6,
+          "bodyTwist": 0.22,
+          "headTilt": 8,
+          "lShoulder": -102,
+          "lElbow": 18,
+          "rShoulder": 108,
+          "rElbow": 15,
+          "lHip": -54,
+          "lKnee": 16,
+          "rHip": 58,
+          "rKnee": 8,
+          "handState": "open"
+        },
+        {
+          "t": 0.72,
+          "phase": "امتصاص الارتداد",
+          "hipX": 510,
+          "hipY": 360,
+          "torsoTilt": 4,
+          "bodyTwist": 0.18,
+          "headTilt": 14,
+          "lShoulder": -88,
+          "lElbow": 34,
+          "rShoulder": 92,
+          "rElbow": 32,
+          "lHip": -46,
+          "lKnee": 28,
+          "rHip": 50,
+          "rKnee": 20,
+          "handState": "open"
+        },
+        {
+          "t": 1,
+          "phase": "النهوض السريع",
+          "hipX": 514,
+          "hipY": 332,
+          "torsoTilt": 2,
+          "bodyTwist": 0.05,
+          "headTilt": 6,
+          "lShoulder": -48,
+          "lElbow": 58,
+          "rShoulder": 48,
+          "rElbow": 58,
+          "lHip": -24,
+          "lKnee": 32,
+          "rHip": 24,
+          "rKnee": 32,
+          "handState": "open"
+        }
+      ],
+      "ballKeyframes": [
+        {
+          "t": 0,
+          "x": 525,
+          "y": 460,
+          "scale": 0.52,
+          "spin": 0
+        },
+        {
+          "t": 0.28,
+          "x": 552,
+          "y": 420,
+          "scale": 0.8,
+          "spin": 180
+        },
+        {
+          "t": 0.5,
+          "x": 575,
+          "y": 388,
+          "scale": 1,
+          "spin": 340
+        },
+        {
+          "t": 0.72,
+          "x": 665,
+          "y": 300,
+          "scale": 1.08,
+          "spin": 720
+        },
+        {
+          "t": 1,
+          "x": 785,
+          "y": 205,
+          "scale": 1.15,
+          "spin": 1120
+        }
+      ],
+      "sampledWorldFrames": [
+        {
+          "frameIndex": 0,
+          "t": 0,
+          "phase": "مواجهة المهاجم",
+          "ball": {
+            "x": 525,
+            "y": 460,
+            "scale": 0.52
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 319
+            },
+            "head": {
+              "x": 500,
+              "y": 249
+            },
+            "lHand": {
+              "x": 482,
+              "y": 317
+            },
+            "rHand": {
+              "x": 518,
+              "y": 317
+            },
+            "lFoot": {
+              "x": 482,
+              "y": 397
+            },
+            "rFoot": {
+              "x": 518,
+              "y": 397
+            }
+          }
+        },
+        {
+          "frameIndex": 1,
+          "t": 0.091,
+          "phase": "مواجهة المهاجم",
+          "ball": {
+            "x": 534,
+            "y": 447,
+            "scale": 0.61
+          },
+          "joints": {
+            "hip": {
+              "x": 501,
+              "y": 323
+            },
+            "head": {
+              "x": 500,
+              "y": 252
+            },
+            "lHand": {
+              "x": 469,
+              "y": 322
+            },
+            "rHand": {
+              "x": 532,
+              "y": 320
+            },
+            "lFoot": {
+              "x": 480,
+              "y": 400
+            },
+            "rFoot": {
+              "x": 526,
+              "y": 399
+            }
+          }
+        },
+        {
+          "frameIndex": 2,
+          "t": 0.182,
+          "phase": "تقديم خطوة الإغلاق",
+          "ball": {
+            "x": 543,
+            "y": 434,
+            "scale": 0.7
+          },
+          "joints": {
+            "hip": {
+              "x": 502,
+              "y": 328
+            },
+            "head": {
+              "x": 500,
+              "y": 258
+            },
+            "lHand": {
+              "x": 448,
+              "y": 321
+            },
+            "rHand": {
+              "x": 554,
+              "y": 314
+            },
+            "lFoot": {
+              "x": 476,
+              "y": 405
+            },
+            "rFoot": {
+              "x": 540,
+              "y": 400
+            }
+          }
+        },
+        {
+          "frameIndex": 3,
+          "t": 0.273,
+          "phase": "تقديم خطوة الإغلاق",
+          "ball": {
+            "x": 551,
+            "y": 421,
+            "scale": 0.79
+          },
+          "joints": {
+            "hip": {
+              "x": 502,
+              "y": 331
+            },
+            "head": {
+              "x": 500,
+              "y": 261
+            },
+            "lHand": {
+              "x": 442,
+              "y": 319
+            },
+            "rHand": {
+              "x": 560,
+              "y": 310
+            },
+            "lFoot": {
+              "x": 473,
+              "y": 407
+            },
+            "rFoot": {
+              "x": 546,
+              "y": 400
+            }
+          }
+        },
+        {
+          "frameIndex": 4,
+          "t": 0.364,
+          "phase": "تقديم خطوة الإغلاق",
+          "ball": {
+            "x": 561,
+            "y": 408,
+            "scale": 0.88
+          },
+          "joints": {
+            "hip": {
+              "x": 503,
+              "y": 341
+            },
+            "head": {
+              "x": 501,
+              "y": 271
+            },
+            "lHand": {
+              "x": 432,
+              "y": 315
+            },
+            "rHand": {
+              "x": 571,
+              "y": 300
+            },
+            "lFoot": {
+              "x": 460,
+              "y": 412
+            },
+            "rFoot": {
+              "x": 564,
+              "y": 400
+            }
+          }
+        },
+        {
+          "frameIndex": 5,
+          "t": 0.455,
+          "phase": "مد الساق والتصدي بالقدم",
+          "ball": {
+            "x": 570,
+            "y": 395,
+            "scale": 0.96
+          },
+          "joints": {
+            "hip": {
+              "x": 505,
+              "y": 352
+            },
+            "head": {
+              "x": 502,
+              "y": 282
+            },
+            "lHand": {
+              "x": 426,
+              "y": 308
+            },
+            "rHand": {
+              "x": 572,
+              "y": 286
+            },
+            "lFoot": {
+              "x": 447,
+              "y": 415
+            },
+            "rFoot": {
+              "x": 581,
+              "y": 394
+            }
+          }
+        },
+        {
+          "frameIndex": 6,
+          "t": 0.545,
+          "phase": "مد الساق والتصدي بالقدم",
+          "ball": {
+            "x": 594,
+            "y": 370,
+            "scale": 1.02
+          },
+          "joints": {
+            "hip": {
+              "x": 506,
+              "y": 355
+            },
+            "head": {
+              "x": 504,
+              "y": 285
+            },
+            "lHand": {
+              "x": 428,
+              "y": 308
+            },
+            "rHand": {
+              "x": 573,
+              "y": 288
+            },
+            "lFoot": {
+              "x": 446,
+              "y": 416
+            },
+            "rFoot": {
+              "x": 582,
+              "y": 397
+            }
+          }
+        },
+        {
+          "frameIndex": 7,
+          "t": 0.636,
+          "phase": "مد الساق والتصدي بالقدم",
+          "ball": {
+            "x": 631,
+            "y": 333,
+            "scale": 1.05
+          },
+          "joints": {
+            "hip": {
+              "x": 508,
+              "y": 358
+            },
+            "head": {
+              "x": 513,
+              "y": 288
+            },
+            "lHand": {
+              "x": 437,
+              "y": 317
+            },
+            "rHand": {
+              "x": 582,
+              "y": 313
+            },
+            "lFoot": {
+              "x": 451,
+              "y": 420
+            },
+            "rFoot": {
+              "x": 573,
+              "y": 415
+            }
+          }
+        },
+        {
+          "frameIndex": 8,
+          "t": 0.727,
+          "phase": "امتصاص الارتداد",
+          "ball": {
+            "x": 668,
+            "y": 298,
+            "scale": 1.08
+          },
+          "joints": {
+            "hip": {
+              "x": 510,
+              "y": 360
+            },
+            "head": {
+              "x": 518,
+              "y": 290
+            },
+            "lHand": {
+              "x": 443,
+              "y": 321
+            },
+            "rHand": {
+              "x": 583,
+              "y": 326
+            },
+            "lFoot": {
+              "x": 455,
+              "y": 422
+            },
+            "rFoot": {
+              "x": 566,
+              "y": 424
+            }
+          }
+        },
+        {
+          "frameIndex": 9,
+          "t": 0.818,
+          "phase": "امتصاص الارتداد",
+          "ball": {
+            "x": 707,
+            "y": 267,
+            "scale": 1.1
+          },
+          "joints": {
+            "hip": {
+              "x": 511,
+              "y": 352
+            },
+            "head": {
+              "x": 518,
+              "y": 282
+            },
+            "lHand": {
+              "x": 450,
+              "y": 327
+            },
+            "rHand": {
+              "x": 577,
+              "y": 332
+            },
+            "lFoot": {
+              "x": 464,
+              "y": 419
+            },
+            "rFoot": {
+              "x": 557,
+              "y": 422
+            }
+          }
+        },
+        {
+          "frameIndex": 10,
+          "t": 0.909,
+          "phase": "امتصاص الارتداد",
+          "ball": {
+            "x": 746,
+            "y": 236,
+            "scale": 1.13
+          },
+          "joints": {
+            "hip": {
+              "x": 513,
+              "y": 339
+            },
+            "head": {
+              "x": 518,
+              "y": 269
+            },
+            "lHand": {
+              "x": 468,
+              "y": 330
+            },
+            "rHand": {
+              "x": 559,
+              "y": 334
+            },
+            "lFoot": {
+              "x": 481,
+              "y": 412
+            },
+            "rFoot": {
+              "x": 541,
+              "y": 415
+            }
+          }
+        },
+        {
+          "frameIndex": 11,
+          "t": 1,
+          "phase": "النهوض السريع",
+          "ball": {
+            "x": 785,
+            "y": 205,
+            "scale": 1.15
+          },
+          "joints": {
+            "hip": {
+              "x": 514,
+              "y": 332
+            },
+            "head": {
+              "x": 518,
+              "y": 262
+            },
+            "lHand": {
+              "x": 480,
+              "y": 328
+            },
+            "rHand": {
+              "x": 548,
+              "y": 330
+            },
+            "lFoot": {
+              "x": 490,
+              "y": 407
+            },
+            "rFoot": {
+              "x": 533,
+              "y": 409
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "high-cross-claim",
+      "titleAr": "الخروج والتقاط العرضية العالية",
+      "titleEn": "High Cross Aerial Claim",
+      "category": "هوائي",
+      "difficulty": "متوسط",
+      "durationMs": 2250,
+      "impactT": 0.52,
+      "contactType": "catch",
+      "descriptionAr": "قفزة عمودية قيادية لالتقاط كرة عرضية في أعلى نقطة وسط الزحام.",
+      "biomechanicsAr": "ارتقاء بساق واحدة مع رفع الركبة الأخرى للحماية، ومد الذراعين لتشكيل مثلث التقاط محكم.",
+      "poseKeyframes": [
+        {
+          "t": 0,
+          "phase": "قراءة مسار العرضية",
+          "hipX": 485,
+          "hipY": 319,
+          "torsoTilt": 0,
+          "bodyTwist": -0.15,
+          "headTilt": -10,
+          "lShoulder": -30,
+          "lElbow": 64,
+          "rShoulder": 30,
+          "rElbow": 64,
+          "lHip": -16,
+          "lKnee": 26,
+          "rHip": 16,
+          "rKnee": 26,
+          "handState": "open"
+        },
+        {
+          "t": 0.22,
+          "phase": "الاقتراب والارتكاز",
+          "hipX": 504,
+          "hipY": 330,
+          "torsoTilt": 6,
+          "bodyTwist": 0.1,
+          "headTilt": -14,
+          "lShoulder": -52,
+          "lElbow": 52,
+          "rShoulder": 52,
+          "rElbow": 52,
+          "lHip": -22,
+          "lKnee": 40,
+          "rHip": 26,
+          "rKnee": 46,
+          "handState": "open"
+        },
+        {
+          "t": 0.52,
+          "phase": "ذروة القفز والالتقاط",
+          "hipX": 518,
+          "hipY": 244,
+          "torsoTilt": 2,
+          "bodyTwist": 0.12,
+          "headTilt": -16,
+          "lShoulder": -166,
+          "lElbow": 16,
+          "rShoulder": 166,
+          "rElbow": 16,
+          "lHip": -10,
+          "lKnee": 16,
+          "rHip": 62,
+          "rKnee": 84,
+          "handState": "catch"
+        },
+        {
+          "t": 0.78,
+          "phase": "تأمين الكرة نحو الصدر",
+          "hipX": 522,
+          "hipY": 305,
+          "torsoTilt": -4,
+          "bodyTwist": 0.08,
+          "headTilt": 6,
+          "lShoulder": -92,
+          "lElbow": 108,
+          "rShoulder": 92,
+          "rElbow": 108,
+          "lHip": -16,
+          "lKnee": 32,
+          "rHip": 24,
+          "rKnee": 48,
+          "handState": "catch"
+        },
+        {
+          "t": 1,
+          "phase": "الهبوط بثبات كامل",
+          "hipX": 522,
+          "hipY": 324,
+          "torsoTilt": 0,
+          "bodyTwist": 0,
+          "headTilt": 4,
+          "lShoulder": -65,
+          "lElbow": 112,
+          "rShoulder": 65,
+          "rElbow": 112,
+          "lHip": -18,
+          "lKnee": 30,
+          "rHip": 18,
+          "rKnee": 30,
+          "handState": "catch"
+        }
+      ],
+      "ballKeyframes": [
+        {
+          "t": 0,
+          "x": 895,
+          "y": 195,
+          "scale": 0.55,
+          "spin": 0
+        },
+        {
+          "t": 0.25,
+          "x": 715,
+          "y": 120,
+          "scale": 0.78,
+          "spin": -260
+        },
+        {
+          "t": 0.52,
+          "x": 519,
+          "y": 140,
+          "scale": 1,
+          "spin": -480
+        },
+        {
+          "t": 0.78,
+          "x": 521,
+          "y": 242,
+          "scale": 1,
+          "spin": -480
+        },
+        {
+          "t": 1,
+          "x": 522,
+          "y": 266,
+          "scale": 1,
+          "spin": -480
+        }
+      ],
+      "sampledWorldFrames": [
+        {
+          "frameIndex": 0,
+          "t": 0,
+          "phase": "قراءة مسار العرضية",
+          "ball": {
+            "x": 895,
+            "y": 195,
+            "scale": 0.55
+          },
+          "joints": {
+            "hip": {
+              "x": 485,
+              "y": 319
+            },
+            "head": {
+              "x": 482,
+              "y": 249
+            },
+            "lHand": {
+              "x": 471,
+              "y": 318
+            },
+            "rHand": {
+              "x": 499,
+              "y": 318
+            },
+            "lFoot": {
+              "x": 471,
+              "y": 397
+            },
+            "rFoot": {
+              "x": 499,
+              "y": 397
+            }
+          }
+        },
+        {
+          "frameIndex": 1,
+          "t": 0.091,
+          "phase": "قراءة مسار العرضية",
+          "ball": {
+            "x": 830,
+            "y": 168,
+            "scale": 0.63
+          },
+          "joints": {
+            "hip": {
+              "x": 492,
+              "y": 323
+            },
+            "head": {
+              "x": 490,
+              "y": 253
+            },
+            "lHand": {
+              "x": 468,
+              "y": 322
+            },
+            "rHand": {
+              "x": 517,
+              "y": 323
+            },
+            "lFoot": {
+              "x": 475,
+              "y": 399
+            },
+            "rFoot": {
+              "x": 504,
+              "y": 400
+            }
+          }
+        },
+        {
+          "frameIndex": 2,
+          "t": 0.182,
+          "phase": "الاقتراب والارتكاز",
+          "ball": {
+            "x": 764,
+            "y": 140,
+            "scale": 0.72
+          },
+          "joints": {
+            "hip": {
+              "x": 502,
+              "y": 329
+            },
+            "head": {
+              "x": 503,
+              "y": 259
+            },
+            "lHand": {
+              "x": 465,
+              "y": 322
+            },
+            "rHand": {
+              "x": 541,
+              "y": 330
+            },
+            "lFoot": {
+              "x": 482,
+              "y": 403
+            },
+            "rFoot": {
+              "x": 510,
+              "y": 404
+            }
+          }
+        },
+        {
+          "frameIndex": 3,
+          "t": 0.273,
+          "phase": "الاقتراب والارتكاز",
+          "ball": {
+            "x": 699,
+            "y": 122,
+            "scale": 0.8
+          },
+          "joints": {
+            "hip": {
+              "x": 505,
+              "y": 323
+            },
+            "head": {
+              "x": 506,
+              "y": 253
+            },
+            "lHand": {
+              "x": 457,
+              "y": 309
+            },
+            "rHand": {
+              "x": 555,
+              "y": 319
+            },
+            "lFoot": {
+              "x": 485,
+              "y": 397
+            },
+            "rFoot": {
+              "x": 514,
+              "y": 397
+            }
+          }
+        },
+        {
+          "frameIndex": 4,
+          "t": 0.364,
+          "phase": "الاقتراب والارتكاز",
+          "ball": {
+            "x": 633,
+            "y": 128,
+            "scale": 0.87
+          },
+          "joints": {
+            "hip": {
+              "x": 511,
+              "y": 290
+            },
+            "head": {
+              "x": 510,
+              "y": 220
+            },
+            "lHand": {
+              "x": 442,
+              "y": 234
+            },
+            "rHand": {
+              "x": 587,
+              "y": 245
+            },
+            "lFoot": {
+              "x": 492,
+              "y": 366
+            },
+            "rFoot": {
+              "x": 529,
+              "y": 358
+            }
+          }
+        },
+        {
+          "frameIndex": 5,
+          "t": 0.455,
+          "phase": "ذروة القفز والالتقاط",
+          "ball": {
+            "x": 567,
+            "y": 135,
+            "scale": 0.95
+          },
+          "joints": {
+            "hip": {
+              "x": 516,
+              "y": 254
+            },
+            "head": {
+              "x": 514,
+              "y": 185
+            },
+            "lHand": {
+              "x": 469,
+              "y": 154
+            },
+            "rHand": {
+              "x": 572,
+              "y": 158
+            },
+            "lFoot": {
+              "x": 500,
+              "y": 333
+            },
+            "rFoot": {
+              "x": 544,
+              "y": 314
+            }
+          }
+        },
+        {
+          "frameIndex": 6,
+          "t": 0.545,
+          "phase": "ذروة القفز والالتقاط",
+          "ball": {
+            "x": 519,
+            "y": 150,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 518,
+              "y": 246
+            },
+            "head": {
+              "x": 515,
+              "y": 176
+            },
+            "lHand": {
+              "x": 481,
+              "y": 139
+            },
+            "rHand": {
+              "x": 562,
+              "y": 141
+            },
+            "lFoot": {
+              "x": 503,
+              "y": 324
+            },
+            "rFoot": {
+              "x": 547,
+              "y": 303
+            }
+          }
+        },
+        {
+          "frameIndex": 7,
+          "t": 0.636,
+          "phase": "ذروة القفز والالتقاط",
+          "ball": {
+            "x": 520,
+            "y": 186,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 520,
+              "y": 270
+            },
+            "head": {
+              "x": 517,
+              "y": 199
+            },
+            "lHand": {
+              "x": 453,
+              "y": 202
+            },
+            "rHand": {
+              "x": 585,
+              "y": 200
+            },
+            "lFoot": {
+              "x": 509,
+              "y": 348
+            },
+            "rFoot": {
+              "x": 544,
+              "y": 334
+            }
+          }
+        },
+        {
+          "frameIndex": 8,
+          "t": 0.727,
+          "phase": "تأمين الكرة نحو الصدر",
+          "ball": {
+            "x": 521,
+            "y": 221,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 522,
+              "y": 298
+            },
+            "head": {
+              "x": 520,
+              "y": 228
+            },
+            "lHand": {
+              "x": 473,
+              "y": 273
+            },
+            "rHand": {
+              "x": 567,
+              "y": 267
+            },
+            "lFoot": {
+              "x": 515,
+              "y": 376
+            },
+            "rFoot": {
+              "x": 539,
+              "y": 369
+            }
+          }
+        },
+        {
+          "frameIndex": 9,
+          "t": 0.818,
+          "phase": "تأمين الكرة نحو الصدر",
+          "ball": {
+            "x": 521,
+            "y": 246,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 522,
+              "y": 307
+            },
+            "head": {
+              "x": 521,
+              "y": 236
+            },
+            "lHand": {
+              "x": 483,
+              "y": 285
+            },
+            "rHand": {
+              "x": 558,
+              "y": 280
+            },
+            "lFoot": {
+              "x": 516,
+              "y": 384
+            },
+            "rFoot": {
+              "x": 538,
+              "y": 379
+            }
+          }
+        },
+        {
+          "frameIndex": 10,
+          "t": 0.909,
+          "phase": "تأمين الكرة نحو الصدر",
+          "ball": {
+            "x": 522,
+            "y": 256,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 522,
+              "y": 317
+            },
+            "head": {
+              "x": 522,
+              "y": 247
+            },
+            "lHand": {
+              "x": 492,
+              "y": 297
+            },
+            "rHand": {
+              "x": 551,
+              "y": 296
+            },
+            "lFoot": {
+              "x": 511,
+              "y": 394
+            },
+            "rFoot": {
+              "x": 537,
+              "y": 392
+            }
+          }
+        },
+        {
+          "frameIndex": 11,
+          "t": 1,
+          "phase": "الهبوط بثبات كامل",
+          "ball": {
+            "x": 522,
+            "y": 266,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 522,
+              "y": 324
+            },
+            "head": {
+              "x": 523,
+              "y": 254
+            },
+            "lHand": {
+              "x": 499,
+              "y": 305
+            },
+            "rHand": {
+              "x": 545,
+              "y": 305
+            },
+            "lFoot": {
+              "x": 507,
+              "y": 401
+            },
+            "rFoot": {
+              "x": 537,
+              "y": 401
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "double-reflex-save",
+      "titleAr": "التصدي برد فعل مزدوج",
+      "titleEn": "Double Reflex Save",
+      "category": "رد فعل",
+      "difficulty": "أسطوري",
+      "durationMs": 2600,
+      "impactT": 0.34,
+      "contactType": "hands",
+      "descriptionAr": "تصدي أول منخفض لليسار يتبعه نهوض خاطف وطيران فوري لإبعاد المتابعة الثانية.",
+      "biomechanicsAr": "تحويل طاقة الهبوط إلى دفع زنبركي فوري بالذراع والساق للتصدي في الاتجاه المعاكس خلال أجزاء من الثانية.",
+      "poseKeyframes": [
+        {
+          "t": 0,
+          "phase": "التأهب للتسديدة الأولى",
+          "hipX": 500,
+          "hipY": 319,
+          "torsoTilt": 0,
+          "bodyTwist": 0,
+          "headTilt": 0,
+          "lShoulder": -32,
+          "lElbow": 68,
+          "rShoulder": 32,
+          "rElbow": 68,
+          "lHip": -18,
+          "lKnee": 28,
+          "rHip": 18,
+          "rKnee": 28,
+          "handState": "open"
+        },
+        {
+          "t": 0.34,
+          "phase": "التصدي الأول (يسار)",
+          "hipX": 432,
+          "hipY": 366,
+          "torsoTilt": -66,
+          "bodyTwist": -0.7,
+          "headTilt": -35,
+          "lShoulder": -168,
+          "lElbow": 10,
+          "rShoulder": 138,
+          "rElbow": 30,
+          "lHip": -12,
+          "lKnee": 28,
+          "rHip": 18,
+          "rKnee": 36,
+          "handState": "open"
+        },
+        {
+          "t": 0.54,
+          "phase": "ارتداد زنبركي خاطف",
+          "hipX": 486,
+          "hipY": 342,
+          "torsoTilt": 14,
+          "bodyTwist": 0.35,
+          "headTilt": 18,
+          "lShoulder": -60,
+          "lElbow": 72,
+          "rShoulder": 80,
+          "rElbow": 52,
+          "lHip": -24,
+          "lKnee": 50,
+          "rHip": 30,
+          "rKnee": 46,
+          "handState": "open"
+        },
+        {
+          "t": 0.74,
+          "phase": "التصدي الثاني الطائر (يمين)",
+          "hipX": 554,
+          "hipY": 300,
+          "torsoTilt": 72,
+          "bodyTwist": 0.76,
+          "headTilt": 38,
+          "lShoulder": -140,
+          "lElbow": 28,
+          "rShoulder": 176,
+          "rElbow": 8,
+          "lHip": -8,
+          "lKnee": 16,
+          "rHip": 12,
+          "rKnee": 22,
+          "handState": "open"
+        },
+        {
+          "t": 1,
+          "phase": "الهبوط البطولي",
+          "hipX": 598,
+          "hipY": 378,
+          "torsoTilt": 86,
+          "bodyTwist": 0.78,
+          "headTilt": 50,
+          "lShoulder": -88,
+          "lElbow": 64,
+          "rShoulder": 142,
+          "rElbow": 40,
+          "lHip": -14,
+          "lKnee": 40,
+          "rHip": 20,
+          "rKnee": 52,
+          "handState": "fist"
+        }
+      ],
+      "ballKeyframes": [
+        {
+          "t": 0,
+          "x": 560,
+          "y": 465,
+          "scale": 0.5,
+          "spin": 0
+        },
+        {
+          "t": 0.18,
+          "x": 440,
+          "y": 410,
+          "scale": 0.78,
+          "spin": -220
+        },
+        {
+          "t": 0.34,
+          "x": 332,
+          "y": 356,
+          "scale": 1,
+          "spin": -420
+        },
+        {
+          "t": 0.54,
+          "x": 475,
+          "y": 378,
+          "scale": 0.85,
+          "spin": 120
+        },
+        {
+          "t": 0.74,
+          "x": 668,
+          "y": 274,
+          "scale": 1,
+          "spin": 520
+        },
+        {
+          "t": 1,
+          "x": 855,
+          "y": 220,
+          "scale": 1.12,
+          "spin": 980
+        }
+      ],
+      "sampledWorldFrames": [
+        {
+          "frameIndex": 0,
+          "t": 0,
+          "phase": "التأهب للتسديدة الأولى",
+          "ball": {
+            "x": 560,
+            "y": 465,
+            "scale": 0.5
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 319
+            },
+            "head": {
+              "x": 500,
+              "y": 249
+            },
+            "lHand": {
+              "x": 484,
+              "y": 317
+            },
+            "rHand": {
+              "x": 516,
+              "y": 317
+            },
+            "lFoot": {
+              "x": 484,
+              "y": 396
+            },
+            "rFoot": {
+              "x": 516,
+              "y": 396
+            }
+          }
+        },
+        {
+          "frameIndex": 1,
+          "t": 0.091,
+          "phase": "التأهب للتسديدة الأولى",
+          "ball": {
+            "x": 499,
+            "y": 437,
+            "scale": 0.64
+          },
+          "joints": {
+            "hip": {
+              "x": 488,
+              "y": 327
+            },
+            "head": {
+              "x": 476,
+              "y": 258
+            },
+            "lHand": {
+              "x": 448,
+              "y": 330
+            },
+            "rHand": {
+              "x": 520,
+              "y": 317
+            },
+            "lFoot": {
+              "x": 490,
+              "y": 406
+            },
+            "rFoot": {
+              "x": 518,
+              "y": 400
+            }
+          }
+        },
+        {
+          "frameIndex": 2,
+          "t": 0.182,
+          "phase": "التأهب للتسديدة الأولى",
+          "ball": {
+            "x": 439,
+            "y": 409,
+            "scale": 0.78
+          },
+          "joints": {
+            "hip": {
+              "x": 462,
+              "y": 345
+            },
+            "head": {
+              "x": 425,
+              "y": 286
+            },
+            "lHand": {
+              "x": 376,
+              "y": 345
+            },
+            "rHand": {
+              "x": 495,
+              "y": 282
+            },
+            "lFoot": {
+              "x": 501,
+              "y": 413
+            },
+            "rFoot": {
+              "x": 517,
+              "y": 400
+            }
+          }
+        },
+        {
+          "frameIndex": 3,
+          "t": 0.273,
+          "phase": "التصدي الأول (يسار)",
+          "ball": {
+            "x": 377,
+            "y": 379,
+            "scale": 0.91
+          },
+          "joints": {
+            "hip": {
+              "x": 439,
+              "y": 361
+            },
+            "head": {
+              "x": 385,
+              "y": 319
+            },
+            "lHand": {
+              "x": 330,
+              "y": 346
+            },
+            "rHand": {
+              "x": 409,
+              "y": 269
+            },
+            "lFoot": {
+              "x": 503,
+              "y": 405
+            },
+            "rFoot": {
+              "x": 508,
+              "y": 394
+            }
+          }
+        },
+        {
+          "frameIndex": 4,
+          "t": 0.364,
+          "phase": "التصدي الأول (يسار)",
+          "ball": {
+            "x": 349,
+            "y": 359,
+            "scale": 0.98
+          },
+          "joints": {
+            "hip": {
+              "x": 434,
+              "y": 365
+            },
+            "head": {
+              "x": 378,
+              "y": 326
+            },
+            "lHand": {
+              "x": 324,
+              "y": 345
+            },
+            "rHand": {
+              "x": 388,
+              "y": 275
+            },
+            "lFoot": {
+              "x": 501,
+              "y": 404
+            },
+            "rFoot": {
+              "x": 505,
+              "y": 393
+            }
+          }
+        },
+        {
+          "frameIndex": 5,
+          "t": 0.455,
+          "phase": "التصدي الأول (يسار)",
+          "ball": {
+            "x": 414,
+            "y": 369,
+            "scale": 0.91
+          },
+          "joints": {
+            "hip": {
+              "x": 465,
+              "y": 351
+            },
+            "head": {
+              "x": 448,
+              "y": 283
+            },
+            "lHand": {
+              "x": 386,
+              "y": 332
+            },
+            "rHand": {
+              "x": 520,
+              "y": 288
+            },
+            "lFoot": {
+              "x": 479,
+              "y": 426
+            },
+            "rFoot": {
+              "x": 503,
+              "y": 418
+            }
+          }
+        },
+        {
+          "frameIndex": 6,
+          "t": 0.545,
+          "phase": "ارتداد زنبركي خاطف",
+          "ball": {
+            "x": 480,
+            "y": 375,
+            "scale": 0.85
+          },
+          "joints": {
+            "hip": {
+              "x": 486,
+              "y": 342
+            },
+            "head": {
+              "x": 505,
+              "y": 274
+            },
+            "lHand": {
+              "x": 455,
+              "y": 326
+            },
+            "rHand": {
+              "x": 547,
+              "y": 335
+            },
+            "lFoot": {
+              "x": 461,
+              "y": 410
+            },
+            "rFoot": {
+              "x": 486,
+              "y": 417
+            }
+          }
+        },
+        {
+          "frameIndex": 7,
+          "t": 0.636,
+          "phase": "ارتداد زنبركي خاطف",
+          "ball": {
+            "x": 568,
+            "y": 328,
+            "scale": 0.92
+          },
+          "joints": {
+            "hip": {
+              "x": 518,
+              "y": 322
+            },
+            "head": {
+              "x": 561,
+              "y": 267
+            },
+            "lHand": {
+              "x": 495,
+              "y": 253
+            },
+            "rHand": {
+              "x": 615,
+              "y": 311
+            },
+            "lFoot": {
+              "x": 462,
+              "y": 375
+            },
+            "rFoot": {
+              "x": 478,
+              "y": 388
+            }
+          }
+        },
+        {
+          "frameIndex": 8,
+          "t": 0.727,
+          "phase": "التصدي الثاني الطائر (يمين)",
+          "ball": {
+            "x": 656,
+            "y": 281,
+            "scale": 0.99
+          },
+          "joints": {
+            "hip": {
+              "x": 553,
+              "y": 300
+            },
+            "head": {
+              "x": 614,
+              "y": 269
+            },
+            "lHand": {
+              "x": 616,
+              "y": 220
+            },
+            "rHand": {
+              "x": 664,
+              "y": 282
+            },
+            "lFoot": {
+              "x": 476,
+              "y": 320
+            },
+            "rFoot": {
+              "x": 481,
+              "y": 333
+            }
+          }
+        },
+        {
+          "frameIndex": 9,
+          "t": 0.818,
+          "phase": "التصدي الثاني الطائر (يمين)",
+          "ball": {
+            "x": 724,
+            "y": 258,
+            "scale": 1.04
+          },
+          "joints": {
+            "hip": {
+              "x": 564,
+              "y": 317
+            },
+            "head": {
+              "x": 626,
+              "y": 290
+            },
+            "lHand": {
+              "x": 618,
+              "y": 238
+            },
+            "rHand": {
+              "x": 675,
+              "y": 316
+            },
+            "lFoot": {
+              "x": 487,
+              "y": 333
+            },
+            "rFoot": {
+              "x": 490,
+              "y": 342
+            }
+          }
+        },
+        {
+          "frameIndex": 10,
+          "t": 0.909,
+          "phase": "التصدي الثاني الطائر (يمين)",
+          "ball": {
+            "x": 790,
+            "y": 239,
+            "scale": 1.08
+          },
+          "joints": {
+            "hip": {
+              "x": 586,
+              "y": 356
+            },
+            "head": {
+              "x": 651,
+              "y": 336
+            },
+            "lHand": {
+              "x": 617,
+              "y": 291
+            },
+            "rHand": {
+              "x": 685,
+              "y": 391
+            },
+            "lFoot": {
+              "x": 510,
+              "y": 366
+            },
+            "rFoot": {
+              "x": 512,
+              "y": 367
+            }
+          }
+        },
+        {
+          "frameIndex": 11,
+          "t": 1,
+          "phase": "الهبوط البطولي",
+          "ball": {
+            "x": 855,
+            "y": 220,
+            "scale": 1.12
+          },
+          "joints": {
+            "hip": {
+              "x": 598,
+              "y": 378
+            },
+            "head": {
+              "x": 664,
+              "y": 363
+            },
+            "lHand": {
+              "x": 619,
+              "y": 325
+            },
+            "rHand": {
+              "x": 684,
+              "y": 428
+            },
+            "lFoot": {
+              "x": 523,
+              "y": 385
+            },
+            "rFoot": {
+              "x": 526,
+              "y": 382
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-hand-power-tip",
+      "titleAr": "التصدي بيد واحدة فوق العارضة",
+      "titleEn": "One-Handed Crossbar Tip",
+      "category": "طائر",
+      "difficulty": "عالي",
+      "durationMs": 2100,
+      "impactT": 0.55,
+      "contactType": "one-hand",
+      "descriptionAr": "ارتقاء مائل بيد واحدة متماسكة لتحويل قذيفة صاروخية فوق العارضة إلى ركنية.",
+      "biomechanicsAr": "قفل مفصل الرسغ والساعد عند نقطة التلامس لتوجيه الكرة لأعلى وتجنب ارتدادها داخل الملعب.",
+      "poseKeyframes": [
+        {
+          "t": 0,
+          "phase": "متابعة التسديدة الصاروخية",
+          "hipX": 505,
+          "hipY": 319,
+          "torsoTilt": 0,
+          "bodyTwist": 0,
+          "headTilt": 0,
+          "lShoulder": -30,
+          "lElbow": 65,
+          "rShoulder": 30,
+          "rElbow": 65,
+          "lHip": -18,
+          "lKnee": 28,
+          "rHip": 18,
+          "rKnee": 28,
+          "handState": "open"
+        },
+        {
+          "t": 0.24,
+          "phase": "انثناء الدفع العمودي",
+          "hipX": 492,
+          "hipY": 334,
+          "torsoTilt": -12,
+          "bodyTwist": -0.25,
+          "headTilt": -8,
+          "lShoulder": -70,
+          "lElbow": 50,
+          "rShoulder": 42,
+          "rElbow": 74,
+          "lHip": -26,
+          "lKnee": 46,
+          "rHip": 20,
+          "rKnee": 42,
+          "handState": "open"
+        },
+        {
+          "t": 0.55,
+          "phase": "التوجيه بأطراف القفاز",
+          "hipX": 468,
+          "hipY": 266,
+          "torsoTilt": -32,
+          "bodyTwist": -0.45,
+          "headTilt": -18,
+          "lShoulder": -176,
+          "lElbow": 4,
+          "rShoulder": 48,
+          "rElbow": 42,
+          "lHip": -14,
+          "lKnee": 18,
+          "rHip": 28,
+          "rKnee": 56,
+          "handState": "open"
+        },
+        {
+          "t": 0.82,
+          "phase": "الهبوط المتوازن",
+          "hipX": 446,
+          "hipY": 325,
+          "torsoTilt": -22,
+          "bodyTwist": -0.3,
+          "headTilt": -10,
+          "lShoulder": -118,
+          "lElbow": 38,
+          "rShoulder": 56,
+          "rElbow": 54,
+          "lHip": -22,
+          "lKnee": 38,
+          "rHip": 26,
+          "rKnee": 42,
+          "handState": "open"
+        },
+        {
+          "t": 1,
+          "phase": "استعادة التوازن",
+          "hipX": 444,
+          "hipY": 324,
+          "torsoTilt": -4,
+          "bodyTwist": -0.1,
+          "headTilt": 0,
+          "lShoulder": -52,
+          "lElbow": 58,
+          "rShoulder": 42,
+          "rElbow": 58,
+          "lHip": -20,
+          "lKnee": 30,
+          "rHip": 20,
+          "rKnee": 30,
+          "handState": "open"
+        }
+      ],
+      "ballKeyframes": [
+        {
+          "t": 0,
+          "x": 560,
+          "y": 468,
+          "scale": 0.45,
+          "spin": 0
+        },
+        {
+          "t": 0.28,
+          "x": 485,
+          "y": 345,
+          "scale": 0.72,
+          "spin": 300
+        },
+        {
+          "t": 0.55,
+          "x": 406,
+          "y": 170,
+          "scale": 1,
+          "spin": 620
+        },
+        {
+          "t": 0.78,
+          "x": 375,
+          "y": 92,
+          "scale": 1.06,
+          "spin": 960
+        },
+        {
+          "t": 1,
+          "x": 345,
+          "y": 35,
+          "scale": 1.12,
+          "spin": 1320
+        }
+      ],
+      "sampledWorldFrames": [
+        {
+          "frameIndex": 0,
+          "t": 0,
+          "phase": "متابعة التسديدة الصاروخية",
+          "ball": {
+            "x": 560,
+            "y": 468,
+            "scale": 0.45
+          },
+          "joints": {
+            "hip": {
+              "x": 505,
+              "y": 319
+            },
+            "head": {
+              "x": 505,
+              "y": 249
+            },
+            "lHand": {
+              "x": 490,
+              "y": 318
+            },
+            "rHand": {
+              "x": 520,
+              "y": 318
+            },
+            "lFoot": {
+              "x": 489,
+              "y": 396
+            },
+            "rFoot": {
+              "x": 521,
+              "y": 396
+            }
+          }
+        },
+        {
+          "frameIndex": 1,
+          "t": 0.091,
+          "phase": "متابعة التسديدة الصاروخية",
+          "ball": {
+            "x": 536,
+            "y": 428,
+            "scale": 0.54
+          },
+          "joints": {
+            "hip": {
+              "x": 501,
+              "y": 324
+            },
+            "head": {
+              "x": 496,
+              "y": 254
+            },
+            "lHand": {
+              "x": 473,
+              "y": 324
+            },
+            "rHand": {
+              "x": 517,
+              "y": 320
+            },
+            "lFoot": {
+              "x": 491,
+              "y": 401
+            },
+            "rFoot": {
+              "x": 520,
+              "y": 399
+            }
+          }
+        },
+        {
+          "frameIndex": 2,
+          "t": 0.182,
+          "phase": "انثناء الدفع العمودي",
+          "ball": {
+            "x": 511,
+            "y": 388,
+            "scale": 0.63
+          },
+          "joints": {
+            "hip": {
+              "x": 494,
+              "y": 332
+            },
+            "head": {
+              "x": 483,
+              "y": 262
+            },
+            "lHand": {
+              "x": 445,
+              "y": 330
+            },
+            "rHand": {
+              "x": 512,
+              "y": 325
+            },
+            "lFoot": {
+              "x": 493,
+              "y": 407
+            },
+            "rFoot": {
+              "x": 517,
+              "y": 404
+            }
+          }
+        },
+        {
+          "frameIndex": 3,
+          "t": 0.273,
+          "phase": "انثناء الدفع العمودي",
+          "ball": {
+            "x": 487,
+            "y": 348,
+            "scale": 0.71
+          },
+          "joints": {
+            "hip": {
+              "x": 491,
+              "y": 332
+            },
+            "head": {
+              "x": 477,
+              "y": 263
+            },
+            "lHand": {
+              "x": 433,
+              "y": 328
+            },
+            "rHand": {
+              "x": 510,
+              "y": 324
+            },
+            "lFoot": {
+              "x": 494,
+              "y": 407
+            },
+            "rFoot": {
+              "x": 516,
+              "y": 403
+            }
+          }
+        },
+        {
+          "frameIndex": 4,
+          "t": 0.364,
+          "phase": "انثناء الدفع العمودي",
+          "ball": {
+            "x": 461,
+            "y": 291,
+            "scale": 0.81
+          },
+          "joints": {
+            "hip": {
+              "x": 484,
+              "y": 310
+            },
+            "head": {
+              "x": 463,
+              "y": 243
+            },
+            "lHand": {
+              "x": 400,
+              "y": 283
+            },
+            "rHand": {
+              "x": 507,
+              "y": 300
+            },
+            "lFoot": {
+              "x": 495,
+              "y": 386
+            },
+            "rFoot": {
+              "x": 515,
+              "y": 377
+            }
+          }
+        },
+        {
+          "frameIndex": 5,
+          "t": 0.455,
+          "phase": "انثناء الدفع العمودي",
+          "ball": {
+            "x": 434,
+            "y": 232,
+            "scale": 0.9
+          },
+          "joints": {
+            "hip": {
+              "x": 473,
+              "y": 281
+            },
+            "head": {
+              "x": 444,
+              "y": 218
+            },
+            "lHand": {
+              "x": 386,
+              "y": 213
+            },
+            "rHand": {
+              "x": 502,
+              "y": 264
+            },
+            "lFoot": {
+              "x": 497,
+              "y": 357
+            },
+            "rFoot": {
+              "x": 514,
+              "y": 341
+            }
+          }
+        },
+        {
+          "frameIndex": 6,
+          "t": 0.545,
+          "phase": "التوجيه بأطراف القفاز",
+          "ball": {
+            "x": 407,
+            "y": 173,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 468,
+              "y": 266
+            },
+            "head": {
+              "x": 435,
+              "y": 204
+            },
+            "lHand": {
+              "x": 393,
+              "y": 181
+            },
+            "rHand": {
+              "x": 499,
+              "y": 244
+            },
+            "lFoot": {
+              "x": 497,
+              "y": 341
+            },
+            "rFoot": {
+              "x": 513,
+              "y": 321
+            }
+          }
+        },
+        {
+          "frameIndex": 7,
+          "t": 0.636,
+          "phase": "التوجيه بأطراف القفاز",
+          "ball": {
+            "x": 394,
+            "y": 141,
+            "scale": 1.02
+          },
+          "joints": {
+            "hip": {
+              "x": 463,
+              "y": 280
+            },
+            "head": {
+              "x": 432,
+              "y": 217
+            },
+            "lHand": {
+              "x": 378,
+              "y": 206
+            },
+            "rHand": {
+              "x": 495,
+              "y": 258
+            },
+            "lFoot": {
+              "x": 489,
+              "y": 355
+            },
+            "rFoot": {
+              "x": 507,
+              "y": 338
+            }
+          }
+        },
+        {
+          "frameIndex": 8,
+          "t": 0.727,
+          "phase": "التوجيه بأطراف القفاز",
+          "ball": {
+            "x": 382,
+            "y": 110,
+            "scale": 1.05
+          },
+          "joints": {
+            "hip": {
+              "x": 452,
+              "y": 309
+            },
+            "head": {
+              "x": 426,
+              "y": 244
+            },
+            "lHand": {
+              "x": 361,
+              "y": 262
+            },
+            "rHand": {
+              "x": 486,
+              "y": 288
+            },
+            "lFoot": {
+              "x": 472,
+              "y": 384
+            },
+            "rFoot": {
+              "x": 495,
+              "y": 370
+            }
+          }
+        },
+        {
+          "frameIndex": 9,
+          "t": 0.818,
+          "phase": "الهبوط المتوازن",
+          "ball": {
+            "x": 370,
+            "y": 82,
+            "scale": 1.07
+          },
+          "joints": {
+            "hip": {
+              "x": 446,
+              "y": 325
+            },
+            "head": {
+              "x": 423,
+              "y": 259
+            },
+            "lHand": {
+              "x": 359,
+              "y": 294
+            },
+            "rHand": {
+              "x": 481,
+              "y": 305
+            },
+            "lFoot": {
+              "x": 462,
+              "y": 400
+            },
+            "rFoot": {
+              "x": 488,
+              "y": 388
+            }
+          }
+        },
+        {
+          "frameIndex": 10,
+          "t": 0.909,
+          "phase": "الهبوط المتوازن",
+          "ball": {
+            "x": 357,
+            "y": 59,
+            "scale": 1.1
+          },
+          "joints": {
+            "hip": {
+              "x": 445,
+              "y": 325
+            },
+            "head": {
+              "x": 432,
+              "y": 256
+            },
+            "lHand": {
+              "x": 378,
+              "y": 313
+            },
+            "rHand": {
+              "x": 478,
+              "y": 314
+            },
+            "lFoot": {
+              "x": 448,
+              "y": 402
+            },
+            "rFoot": {
+              "x": 478,
+              "y": 395
+            }
+          }
+        },
+        {
+          "frameIndex": 11,
+          "t": 1,
+          "phase": "استعادة التوازن",
+          "ball": {
+            "x": 345,
+            "y": 35,
+            "scale": 1.12
+          },
+          "joints": {
+            "hip": {
+              "x": 444,
+              "y": 324
+            },
+            "head": {
+              "x": 440,
+              "y": 254
+            },
+            "lHand": {
+              "x": 407,
+              "y": 323
+            },
+            "rHand": {
+              "x": 472,
+              "y": 321
+            },
+            "lFoot": {
+              "x": 432,
+              "y": 402
+            },
+            "rFoot": {
+              "x": 466,
+              "y": 400
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chest-cushion-scoop",
+      "titleAr": "التصدي بالصدر والالتقاط الآمن",
+      "titleEn": "Chest Cushion & Scoop",
+      "category": "رد فعل",
+      "difficulty": "متوسط",
+      "durationMs": 1950,
+      "impactT": 0.48,
+      "contactType": "chest",
+      "descriptionAr": "تمركز مثالي لامتصاص تسديدة وسط المرمى بالصدر وإحكام القبضتين دون ارتداد.",
+      "biomechanicsAr": "سحب الصدر قليلاً للخلف لحظة التلامس لتبديد الطاقة الحركية مع إغلاق المرفقين لتأمين الكرة.",
+      "poseKeyframes": [
+        {
+          "t": 0,
+          "phase": "التمركز في منتصف المرمى",
+          "hipX": 500,
+          "hipY": 319,
+          "torsoTilt": 0,
+          "bodyTwist": 0,
+          "headTilt": 0,
+          "lShoulder": -34,
+          "lElbow": 68,
+          "rShoulder": 34,
+          "rElbow": 68,
+          "lHip": -18,
+          "lKnee": 28,
+          "rHip": 18,
+          "rKnee": 28,
+          "handState": "open"
+        },
+        {
+          "t": 0.26,
+          "phase": "تشكيل سلة الاستقبال",
+          "hipX": 500,
+          "hipY": 322,
+          "torsoTilt": 2,
+          "bodyTwist": 0,
+          "headTilt": 5,
+          "lShoulder": -48,
+          "lElbow": 88,
+          "rShoulder": 48,
+          "rElbow": 88,
+          "lHip": -22,
+          "lKnee": 32,
+          "rHip": 22,
+          "rKnee": 32,
+          "handState": "catch"
+        },
+        {
+          "t": 0.48,
+          "phase": "امتصاص الصدمة بالصدر",
+          "hipX": 500,
+          "hipY": 327,
+          "torsoTilt": -4,
+          "bodyTwist": 0,
+          "headTilt": 10,
+          "lShoulder": -62,
+          "lElbow": 112,
+          "rShoulder": 62,
+          "rElbow": 112,
+          "lHip": -24,
+          "lKnee": 38,
+          "rHip": 24,
+          "rKnee": 38,
+          "handState": "catch"
+        },
+        {
+          "t": 0.78,
+          "phase": "النزول وتأمين الكرة",
+          "hipX": 500,
+          "hipY": 342,
+          "torsoTilt": 6,
+          "bodyTwist": 0.15,
+          "headTilt": 16,
+          "lShoulder": -58,
+          "lElbow": 116,
+          "rShoulder": 58,
+          "rElbow": 116,
+          "lHip": -32,
+          "lKnee": 64,
+          "rHip": 28,
+          "rKnee": 46,
+          "handState": "catch"
+        },
+        {
+          "t": 1,
+          "phase": "السيطرة الكاملة",
+          "hipX": 500,
+          "hipY": 344,
+          "torsoTilt": 4,
+          "bodyTwist": 0.1,
+          "headTilt": 12,
+          "lShoulder": -54,
+          "lElbow": 118,
+          "rShoulder": 54,
+          "rElbow": 118,
+          "lHip": -30,
+          "lKnee": 66,
+          "rHip": 26,
+          "rKnee": 48,
+          "handState": "catch"
+        }
+      ],
+      "ballKeyframes": [
+        {
+          "t": 0,
+          "x": 500,
+          "y": 468,
+          "scale": 0.45,
+          "spin": 0
+        },
+        {
+          "t": 0.25,
+          "x": 500,
+          "y": 382,
+          "scale": 0.74,
+          "spin": 120
+        },
+        {
+          "t": 0.48,
+          "x": 500,
+          "y": 288,
+          "scale": 1,
+          "spin": 240
+        },
+        {
+          "t": 0.78,
+          "x": 502,
+          "y": 298,
+          "scale": 1,
+          "spin": 240
+        },
+        {
+          "t": 1,
+          "x": 502,
+          "y": 300,
+          "scale": 1,
+          "spin": 240
+        }
+      ],
+      "sampledWorldFrames": [
+        {
+          "frameIndex": 0,
+          "t": 0,
+          "phase": "التمركز في منتصف المرمى",
+          "ball": {
+            "x": 500,
+            "y": 468,
+            "scale": 0.45
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 319
+            },
+            "head": {
+              "x": 500,
+              "y": 249
+            },
+            "lHand": {
+              "x": 482,
+              "y": 317
+            },
+            "rHand": {
+              "x": 518,
+              "y": 317
+            },
+            "lFoot": {
+              "x": 484,
+              "y": 396
+            },
+            "rFoot": {
+              "x": 516,
+              "y": 396
+            }
+          }
+        },
+        {
+          "frameIndex": 1,
+          "t": 0.091,
+          "phase": "التمركز في منتصف المرمى",
+          "ball": {
+            "x": 500,
+            "y": 437,
+            "scale": 0.56
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 320
+            },
+            "head": {
+              "x": 501,
+              "y": 249
+            },
+            "lHand": {
+              "x": 481,
+              "y": 316
+            },
+            "rHand": {
+              "x": 519,
+              "y": 316
+            },
+            "lFoot": {
+              "x": 482,
+              "y": 397
+            },
+            "rFoot": {
+              "x": 516,
+              "y": 397
+            }
+          }
+        },
+        {
+          "frameIndex": 2,
+          "t": 0.182,
+          "phase": "التمركز في منتصف المرمى",
+          "ball": {
+            "x": 500,
+            "y": 405,
+            "scale": 0.66
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 321
+            },
+            "head": {
+              "x": 503,
+              "y": 251
+            },
+            "lHand": {
+              "x": 480,
+              "y": 313
+            },
+            "rHand": {
+              "x": 520,
+              "y": 314
+            },
+            "lFoot": {
+              "x": 479,
+              "y": 397
+            },
+            "rFoot": {
+              "x": 516,
+              "y": 398
+            }
+          }
+        },
+        {
+          "frameIndex": 3,
+          "t": 0.273,
+          "phase": "تشكيل سلة الاستقبال",
+          "ball": {
+            "x": 500,
+            "y": 373,
+            "scale": 0.77
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 322
+            },
+            "head": {
+              "x": 503,
+              "y": 252
+            },
+            "lHand": {
+              "x": 479,
+              "y": 312
+            },
+            "rHand": {
+              "x": 521,
+              "y": 314
+            },
+            "lFoot": {
+              "x": 478,
+              "y": 398
+            },
+            "rFoot": {
+              "x": 516,
+              "y": 399
+            }
+          }
+        },
+        {
+          "frameIndex": 4,
+          "t": 0.364,
+          "phase": "تشكيل سلة الاستقبال",
+          "ball": {
+            "x": 500,
+            "y": 336,
+            "scale": 0.87
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 324
+            },
+            "head": {
+              "x": 502,
+              "y": 254
+            },
+            "lHand": {
+              "x": 478,
+              "y": 311
+            },
+            "rHand": {
+              "x": 521,
+              "y": 311
+            },
+            "lFoot": {
+              "x": 483,
+              "y": 400
+            },
+            "rFoot": {
+              "x": 519,
+              "y": 400
+            }
+          }
+        },
+        {
+          "frameIndex": 5,
+          "t": 0.455,
+          "phase": "امتصاص الصدمة بالصدر",
+          "ball": {
+            "x": 500,
+            "y": 298,
+            "scale": 0.97
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 327
+            },
+            "head": {
+              "x": 500,
+              "y": 257
+            },
+            "lHand": {
+              "x": 477,
+              "y": 310
+            },
+            "rHand": {
+              "x": 520,
+              "y": 307
+            },
+            "lFoot": {
+              "x": 487,
+              "y": 403
+            },
+            "rFoot": {
+              "x": 523,
+              "y": 401
+            }
+          }
+        },
+        {
+          "frameIndex": 6,
+          "t": 0.545,
+          "phase": "امتصاص الصدمة بالصدر",
+          "ball": {
+            "x": 500,
+            "y": 290,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 329
+            },
+            "head": {
+              "x": 501,
+              "y": 259
+            },
+            "lHand": {
+              "x": 478,
+              "y": 311
+            },
+            "rHand": {
+              "x": 520,
+              "y": 309
+            },
+            "lFoot": {
+              "x": 487,
+              "y": 404
+            },
+            "rFoot": {
+              "x": 521,
+              "y": 403
+            }
+          }
+        },
+        {
+          "frameIndex": 7,
+          "t": 0.636,
+          "phase": "امتصاص الصدمة بالصدر",
+          "ball": {
+            "x": 501,
+            "y": 293,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 335
+            },
+            "head": {
+              "x": 505,
+              "y": 265
+            },
+            "lHand": {
+              "x": 481,
+              "y": 315
+            },
+            "rHand": {
+              "x": 519,
+              "y": 316
+            },
+            "lFoot": {
+              "x": 485,
+              "y": 407
+            },
+            "rFoot": {
+              "x": 515,
+              "y": 410
+            }
+          }
+        },
+        {
+          "frameIndex": 8,
+          "t": 0.727,
+          "phase": "النزول وتأمين الكرة",
+          "ball": {
+            "x": 502,
+            "y": 296,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 341
+            },
+            "head": {
+              "x": 510,
+              "y": 271
+            },
+            "lHand": {
+              "x": 485,
+              "y": 319
+            },
+            "rHand": {
+              "x": 519,
+              "y": 322
+            },
+            "lFoot": {
+              "x": 483,
+              "y": 408
+            },
+            "rFoot": {
+              "x": 510,
+              "y": 415
+            }
+          }
+        },
+        {
+          "frameIndex": 9,
+          "t": 0.818,
+          "phase": "النزول وتأمين الكرة",
+          "ball": {
+            "x": 502,
+            "y": 298,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 342
+            },
+            "head": {
+              "x": 510,
+              "y": 273
+            },
+            "lHand": {
+              "x": 486,
+              "y": 320
+            },
+            "rHand": {
+              "x": 518,
+              "y": 324
+            },
+            "lFoot": {
+              "x": 483,
+              "y": 409
+            },
+            "rFoot": {
+              "x": 509,
+              "y": 417
+            }
+          }
+        },
+        {
+          "frameIndex": 10,
+          "t": 0.909,
+          "phase": "النزول وتأمين الكرة",
+          "ball": {
+            "x": 502,
+            "y": 299,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 343
+            },
+            "head": {
+              "x": 509,
+              "y": 274
+            },
+            "lHand": {
+              "x": 486,
+              "y": 321
+            },
+            "rHand": {
+              "x": 517,
+              "y": 324
+            },
+            "lFoot": {
+              "x": 486,
+              "y": 410
+            },
+            "rFoot": {
+              "x": 508,
+              "y": 417
+            }
+          }
+        },
+        {
+          "frameIndex": 11,
+          "t": 1,
+          "phase": "السيطرة الكاملة",
+          "ball": {
+            "x": 502,
+            "y": 300,
+            "scale": 1
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 344
+            },
+            "head": {
+              "x": 507,
+              "y": 274
+            },
+            "lHand": {
+              "x": 487,
+              "y": 322
+            },
+            "rHand": {
+              "x": 516,
+              "y": 324
+            },
+            "lFoot": {
+              "x": 488,
+              "y": 410
+            },
+            "rFoot": {
+              "x": 508,
+              "y": 418
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "penalty-kick-save",
+      "titleAr": "التصدي لركلة جزاء حاسمة",
+      "titleEn": "Penalty Kick Save",
+      "category": "جزاء",
+      "difficulty": "أسطوري",
+      "durationMs": 2350,
+      "impactT": 0.58,
+      "contactType": "hands",
+      "descriptionAr": "قفزة توتر على خط المرمى تليها انطلاقة خاطفة نحو اليمين وصد الكرة بكلتا اليدين.",
+      "biomechanicsAr": "خطوة تقسيم (Split-Step) قبل ركل الكرة مباشرة لتوليد أقصى قوة دفع جانبية بزاوية 45 درجة.",
+      "poseKeyframes": [
+        {
+          "t": 0,
+          "phase": "حركات التمويه على الخط",
+          "hipX": 500,
+          "hipY": 318,
+          "torsoTilt": 0,
+          "bodyTwist": 0,
+          "headTilt": 0,
+          "lShoulder": -82,
+          "lElbow": 24,
+          "rShoulder": 82,
+          "rElbow": 24,
+          "lHip": -24,
+          "lKnee": 32,
+          "rHip": 24,
+          "rKnee": 32,
+          "handState": "open"
+        },
+        {
+          "t": 0.2,
+          "phase": "خطوة التقسيم والانقضاض",
+          "hipX": 508,
+          "hipY": 328,
+          "torsoTilt": 14,
+          "bodyTwist": 0.28,
+          "headTilt": 10,
+          "lShoulder": -52,
+          "lElbow": 64,
+          "rShoulder": 58,
+          "rElbow": 54,
+          "lHip": -26,
+          "lKnee": 46,
+          "rHip": 32,
+          "rKnee": 46,
+          "handState": "open"
+        },
+        {
+          "t": 0.4,
+          "phase": "الطيران الجانبي السريع",
+          "hipX": 572,
+          "hipY": 332,
+          "torsoTilt": 68,
+          "bodyTwist": 0.72,
+          "headTilt": 34,
+          "lShoulder": -145,
+          "lElbow": 22,
+          "rShoulder": 165,
+          "rElbow": 14,
+          "lHip": -10,
+          "lKnee": 20,
+          "rHip": 14,
+          "rKnee": 26,
+          "handState": "open"
+        },
+        {
+          "t": 0.58,
+          "phase": "الإبعاد بكلتا اليدين",
+          "hipX": 616,
+          "hipY": 336,
+          "torsoTilt": 82,
+          "bodyTwist": 0.8,
+          "headTilt": 44,
+          "lShoulder": -164,
+          "lElbow": 14,
+          "rShoulder": 176,
+          "rElbow": 8,
+          "lHip": -6,
+          "lKnee": 16,
+          "rHip": 10,
+          "rKnee": 20,
+          "handState": "open"
+        },
+        {
+          "t": 0.82,
+          "phase": "الهبوط وإبعاد الخطر",
+          "hipX": 656,
+          "hipY": 378,
+          "torsoTilt": 88,
+          "bodyTwist": 0.78,
+          "headTilt": 52,
+          "lShoulder": -112,
+          "lElbow": 52,
+          "rShoulder": 148,
+          "rElbow": 36,
+          "lHip": -12,
+          "lKnee": 36,
+          "rHip": 18,
+          "rKnee": 48,
+          "handState": "fist"
+        },
+        {
+          "t": 1,
+          "phase": "الاستعداد للمتابعة",
+          "hipX": 668,
+          "hipY": 382,
+          "torsoTilt": 78,
+          "bodyTwist": 0.65,
+          "headTilt": 42,
+          "lShoulder": -80,
+          "lElbow": 70,
+          "rShoulder": 110,
+          "rElbow": 58,
+          "lHip": -16,
+          "lKnee": 44,
+          "rHip": 24,
+          "rKnee": 56,
+          "handState": "open"
+        }
+      ],
+      "ballKeyframes": [
+        {
+          "t": 0,
+          "x": 500,
+          "y": 472,
+          "scale": 0.45,
+          "spin": 0
+        },
+        {
+          "t": 0.25,
+          "x": 558,
+          "y": 425,
+          "scale": 0.68,
+          "spin": 260
+        },
+        {
+          "t": 0.44,
+          "x": 650,
+          "y": 362,
+          "scale": 0.88,
+          "spin": 500
+        },
+        {
+          "t": 0.58,
+          "x": 722,
+          "y": 318,
+          "scale": 1,
+          "spin": 700
+        },
+        {
+          "t": 0.8,
+          "x": 830,
+          "y": 265,
+          "scale": 1.08,
+          "spin": 1050
+        },
+        {
+          "t": 1,
+          "x": 935,
+          "y": 215,
+          "scale": 1.15,
+          "spin": 1400
+        }
+      ],
+      "sampledWorldFrames": [
+        {
+          "frameIndex": 0,
+          "t": 0,
+          "phase": "حركات التمويه على الخط",
+          "ball": {
+            "x": 500,
+            "y": 472,
+            "scale": 0.45
+          },
+          "joints": {
+            "hip": {
+              "x": 500,
+              "y": 318
+            },
+            "head": {
+              "x": 500,
+              "y": 248
+            },
+            "lHand": {
+              "x": 428,
+              "y": 286
+            },
+            "rHand": {
+              "x": 572,
+              "y": 286
+            },
+            "lFoot": {
+              "x": 478,
+              "y": 394
+            },
+            "rFoot": {
+              "x": 522,
+              "y": 394
+            }
+          }
+        },
+        {
+          "frameIndex": 1,
+          "t": 0.091,
+          "phase": "حركات التمويه على الخط",
+          "ball": {
+            "x": 521,
+            "y": 455,
+            "scale": 0.53
+          },
+          "joints": {
+            "hip": {
+              "x": 503,
+              "y": 322
+            },
+            "head": {
+              "x": 510,
+              "y": 252
+            },
+            "lHand": {
+              "x": 448,
+              "y": 301
+            },
+            "rHand": {
+              "x": 566,
+              "y": 310
+            },
+            "lFoot": {
+              "x": 478,
+              "y": 395
+            },
+            "rFoot": {
+              "x": 517,
+              "y": 399
+            }
+          }
+        },
+        {
+          "frameIndex": 2,
+          "t": 0.182,
+          "phase": "خطوة التقسيم والانقضاض",
+          "ball": {
+            "x": 542,
+            "y": 438,
+            "scale": 0.62
+          },
+          "joints": {
+            "hip": {
+              "x": 508,
+              "y": 328
+            },
+            "head": {
+              "x": 523,
+              "y": 259
+            },
+            "lHand": {
+              "x": 477,
+              "y": 315
+            },
+            "rHand": {
+              "x": 551,
+              "y": 331
+            },
+            "lFoot": {
+              "x": 477,
+              "y": 396
+            },
+            "rFoot": {
+              "x": 511,
+              "y": 403
+            }
+          }
+        },
+        {
+          "frameIndex": 3,
+          "t": 0.273,
+          "phase": "خطوة التقسيم والانقضاض",
+          "ball": {
+            "x": 569,
+            "y": 417,
+            "scale": 0.7
+          },
+          "joints": {
+            "hip": {
+              "x": 527,
+              "y": 329
+            },
+            "head": {
+              "x": 559,
+              "y": 267
+            },
+            "lHand": {
+              "x": 489,
+              "y": 282
+            },
+            "rHand": {
+              "x": 600,
+              "y": 334
+            },
+            "lFoot": {
+              "x": 480,
+              "y": 389
+            },
+            "rFoot": {
+              "x": 504,
+              "y": 402
+            }
+          }
+        },
+        {
+          "frameIndex": 4,
+          "t": 0.364,
+          "phase": "الطيران الجانبي السريع",
+          "ball": {
+            "x": 613,
+            "y": 387,
+            "scale": 0.8
+          },
+          "joints": {
+            "hip": {
+              "x": 566,
+              "y": 332
+            },
+            "head": {
+              "x": 623,
+              "y": 293
+            },
+            "lHand": {
+              "x": 617,
+              "y": 242
+            },
+            "rHand": {
+              "x": 676,
+              "y": 323
+            },
+            "lFoot": {
+              "x": 493,
+              "y": 361
+            },
+            "rFoot": {
+              "x": 501,
+              "y": 374
+            }
+          }
+        },
+        {
+          "frameIndex": 5,
+          "t": 0.455,
+          "phase": "الطيران الجانبي السريع",
+          "ball": {
+            "x": 657,
+            "y": 357,
+            "scale": 0.89
+          },
+          "joints": {
+            "hip": {
+              "x": 582,
+              "y": 333
+            },
+            "head": {
+              "x": 642,
+              "y": 301
+            },
+            "lHand": {
+              "x": 658,
+              "y": 257
+            },
+            "rHand": {
+              "x": 693,
+              "y": 324
+            },
+            "lFoot": {
+              "x": 505,
+              "y": 353
+            },
+            "rFoot": {
+              "x": 510,
+              "y": 365
+            }
+          }
+        },
+        {
+          "frameIndex": 6,
+          "t": 0.545,
+          "phase": "الإبعاد بكلتا اليدين",
+          "ball": {
+            "x": 704,
+            "y": 329,
+            "scale": 0.97
+          },
+          "joints": {
+            "hip": {
+              "x": 612,
+              "y": 336
+            },
+            "head": {
+              "x": 676,
+              "y": 314
+            },
+            "lHand": {
+              "x": 711,
+              "y": 285
+            },
+            "rHand": {
+              "x": 724,
+              "y": 335
+            },
+            "lFoot": {
+              "x": 533,
+              "y": 345
+            },
+            "rFoot": {
+              "x": 535,
+              "y": 354
+            }
+          }
+        },
+        {
+          "frameIndex": 7,
+          "t": 0.636,
+          "phase": "الإبعاد بكلتا اليدين",
+          "ball": {
+            "x": 750,
+            "y": 304,
+            "scale": 1.02
+          },
+          "joints": {
+            "hip": {
+              "x": 622,
+              "y": 342
+            },
+            "head": {
+              "x": 686,
+              "y": 322
+            },
+            "lHand": {
+              "x": 718,
+              "y": 289
+            },
+            "rHand": {
+              "x": 734,
+              "y": 350
+            },
+            "lFoot": {
+              "x": 543,
+              "y": 350
+            },
+            "rFoot": {
+              "x": 545,
+              "y": 356
+            }
+          }
+        },
+        {
+          "frameIndex": 8,
+          "t": 0.727,
+          "phase": "الإبعاد بكلتا اليدين",
+          "ball": {
+            "x": 794,
+            "y": 283,
+            "scale": 1.05
+          },
+          "joints": {
+            "hip": {
+              "x": 643,
+              "y": 364
+            },
+            "head": {
+              "x": 709,
+              "y": 348
+            },
+            "lHand": {
+              "x": 710,
+              "y": 298
+            },
+            "rHand": {
+              "x": 745,
+              "y": 399
+            },
+            "lFoot": {
+              "x": 566,
+              "y": 370
+            },
+            "rFoot": {
+              "x": 568,
+              "y": 370
+            }
+          }
+        },
+        {
+          "frameIndex": 9,
+          "t": 0.818,
+          "phase": "الهبوط وإبعاد الخطر",
+          "ball": {
+            "x": 840,
+            "y": 260,
+            "scale": 1.09
+          },
+          "joints": {
+            "hip": {
+              "x": 656,
+              "y": 378
+            },
+            "head": {
+              "x": 722,
+              "y": 365
+            },
+            "lHand": {
+              "x": 703,
+              "y": 314
+            },
+            "rHand": {
+              "x": 747,
+              "y": 427
+            },
+            "lFoot": {
+              "x": 580,
+              "y": 383
+            },
+            "rFoot": {
+              "x": 583,
+              "y": 379
+            }
+          }
+        },
+        {
+          "frameIndex": 10,
+          "t": 0.909,
+          "phase": "الهبوط وإبعاد الخطر",
+          "ball": {
+            "x": 887,
+            "y": 238,
+            "scale": 1.12
+          },
+          "joints": {
+            "hip": {
+              "x": 662,
+              "y": 380
+            },
+            "head": {
+              "x": 727,
+              "y": 361
+            },
+            "lHand": {
+              "x": 687,
+              "y": 320
+            },
+            "rHand": {
+              "x": 737,
+              "y": 433
+            },
+            "lFoot": {
+              "x": 588,
+              "y": 390
+            },
+            "rFoot": {
+              "x": 591,
+              "y": 389
+            }
+          }
+        },
+        {
+          "frameIndex": 11,
+          "t": 1,
+          "phase": "الاستعداد للمتابعة",
+          "ball": {
+            "x": 935,
+            "y": 215,
+            "scale": 1.15
+          },
+          "joints": {
+            "hip": {
+              "x": 668,
+              "y": 382
+            },
+            "head": {
+              "x": 731,
+              "y": 357
+            },
+            "lHand": {
+              "x": 676,
+              "y": 334
+            },
+            "rHand": {
+              "x": 725,
+              "y": 433
+            },
+            "lFoot": {
+              "x": 596,
+              "y": 398
+            },
+            "rFoot": {
+              "x": 599,
+              "y": 399
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

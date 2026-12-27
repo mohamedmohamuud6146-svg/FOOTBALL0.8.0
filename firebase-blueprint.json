@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public club identity shown on leaderboards, player search, and friend lobbies without exposing PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "clubName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "teamOvr": { "type": "number" },
+        "matchesPlayed": { "type": "number" },
+        "wins": { "type": "number" },
+        "goalsScored": { "type": "number" },
+        "friendCode": { "type": "string", "minLength": 9, "maxLength": 9, "pattern": "^CF-[A-Z0-9]{6}$" },
+        "onlineStatus": { "type": "string", "enum": ["OFFLINE", "ONLINE", "IN_LOBBY", "IN_MATCH"] },
+        "activeRoomCode": { "type": "string", "minLength": 0, "maxLength": 10 },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "clubName",
+        "teamOvr",
+        "matchesPlayed",
+        "wins",
+        "goalsScored",
+        "friendCode",
+        "onlineStatus",
+        "activeRoomCode",
+        "lastSeenAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserCloudSave": {
+      "title": "UserCloudSave",
+      "description": "Owner-isolated club save snapshot syncing coins, GP, owned roster IDs, lineups, and settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "coins": { "type": "number" },
+        "gp": { "type": "number" },
+        "matchesPlayed": { "type": "number" },
+        "wins": { "type": "number" },
+        "draws": { "type": "number" },
+        "losses": { "type": "number" },
+        "goalsScored": { "type": "number" },
+        "ownedCount": { "type": "number" },
+        "lineup11Ids": { "type": "array" },
+        "lineup5Ids": { "type": "array" },
+        "savePayload": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "coins", "gp", "matchesPlayed", "wins", "lineup11Ids", "lineup5Ids", "savePayload", "createdAt", "updatedAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Cross-player friend request connecting sender and recipient UIDs.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantUids": { "type": "array" },
+        "fromFriendCode": { "type": "string", "pattern": "^CF-[A-Z0-9]{6}$" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "fromClub": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "fromOvr": { "type": "number" },
+        "toFriendCode": { "type": "string", "pattern": "^CF-[A-Z0-9]{6}$" },
+        "toName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "toClub": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "DECLINED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fromUid",
+        "toUid",
+        "participantUids",
+        "fromFriendCode",
+        "fromName",
+        "fromClub",
+        "fromOvr",
+        "toFriendCode",
+        "toName",
+        "toClub",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Mutual friendship edge between two verified players with persistent H2H match statistics.",
+      "type": "object",
+      "properties": {
+        "uidA": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uidB": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantUids": { "type": "array" },
+        "winsA": { "type": "number" },
+        "winsB": { "type": "number" },
+        "draws": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uidA", "uidB", "participantUids", "winsA", "winsB", "draws", "createdAt", "updatedAt"]
+    },
+    "FriendInvite": {
+      "title": "FriendInvite",
+      "description": "Real-time online match challenge invite tied to a live WebSocket room code.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantUids": { "type": "array" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "fromClub": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "roomCode": { "type": "string", "minLength": 4, "maxLength": 10, "pattern": "^[A-Z0-9]{4,10}$" },
+        "mode": { "type": "string", "enum": ["11v11"] },
+        "weather": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "stadiumId": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "matchMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "DECLINED", "EXPIRED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fromUid",
+        "toUid",
+        "participantUids",
+        "fromName",
+        "fromClub",
+        "roomCode",
+        "mode",
+        "weather",
+        "stadiumId",
+        "matchMinutes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Competitive ranked standings entry linked strictly to authenticated uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "clubName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "points": { "type": "number" },
+        "wins": { "type": "number" },
+        "goalsScored": { "type": "number" },
+        "teamOvr": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "clubName", "points", "wins", "goalsScored", "teamOvr", "updatedAt"]
+    },
+    "MatchReport": {
+      "title": "MatchReport",
+      "description": "Completed match record owned by the submitting player.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["5v5", "11v11"] },
+        "context": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "homeTeam": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "awayTeam": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "homeScore": { "type": "number" },
+        "awayScore": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "mode", "context", "homeTeam", "awayTeam", "homeScore", "awayScore", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public club summary, Friend Code, and live lobby/match presence (strictly non-PII)."
+    },
+    "/users/{userId}/cloud/{docId}": {
+      "schema": { "$ref": "#/entities/UserCloudSave" },
+      "description": "Private player save snapshot owned exclusively by userId."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Pending/resolved friend requests between verified players."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Mutual friendships with H2H match statistics."
+    },
+    "/friendInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/FriendInvite" },
+      "description": "Live online friend match invites pointing to active WebSocket room codes."
+    },
+    "/leaderboards/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Global seasonal leaderboard ranking documents."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchReport" },
+      "description": "Player match result records."
+    }
+  }
+}

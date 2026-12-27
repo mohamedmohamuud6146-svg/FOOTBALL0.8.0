@@ -1,0 +1,4895 @@
+# حزمة ملفات أنيميشن كرة القدم 3D لمشروع Google AI Studio
+# ملاحظة: أرفق هذا الملف (.txt) في محادثة Google AI Studio واكتب:
+# "أنشئ الملفات الموجودة في هذا المرفق وثبّت حزمة three و @types/three"
+# لا تحتاج إلى رفع ملف .glb لأن المجسم والملعب والمرمى والـ 28 حركة مبنية بالكامل برمجياً داخل Three.js!
+
+==================== FILE: src/App.tsx ====================
+import { useState } from 'react';
+import { PlayerViewport3D } from './components/PlayerViewport3D';
+import { ANIMATIONS, getPositionMeta } from './engine/catalog';
+import { AnimationId, PositionId } from './engine/types';
+import { CameraPreset3D } from './engine3d/types3d';
+
+const CAMERAS: { id: CameraPreset3D; label: string }[] = [
+  { id: 'broadcast', label: 'زاوية البث' },
+  { id: 'side', label: 'جانبية' },
+  { id: 'behind', label: 'خلف اللاعب' },
+  { id: 'front', label: 'أمامية' },
+  { id: 'orbit', label: 'دوران 360°' },
+];
+
+export default function App() {
+  const [position, setPosition] = useState<PositionId>('GK');
+  const [action, setAction] = useState<AnimationId>('gk_ready');
+  const [playing, setPlaying] = useState(true);
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset3D>('broadcast');
+  const [cameraTrigger, setCameraTrigger] = useState(0);
+
+  const posAnimations = ANIMATIONS.filter((a) => a.position === position);
+
+  return (
+    <div dir="rtl" className="w-screen h-screen bg-[#081018] text-white flex flex-col">
+      <div className="p-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(['GK', 'DF', 'MF', 'WG', 'ST'] as PositionId[]).map((pos) => (
+            <button
+              key={pos}
+              onClick={() => {
+                setPosition(pos);
+                setAction(getPositionMeta(pos).defaultAnimation);
+              }}
+              className={`px-3 py-1.5 rounded text-xs font-bold ${position === pos ? 'bg-emerald-400 text-slate-950' : 'bg-white/10'}`}
+            >
+              {getPositionMeta(pos).nameAr}
+            </button>
+          ))}
+          <button
+            onClick={() => setPlaying((p) => !p)}
+            className="px-3 py-1.5 rounded text-xs bg-white/15"
+          >
+            {playing ? 'إيقاف' : 'تشغيل'}
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1">
+          {CAMERAS.map((cam) => (
+            <button
+              key={cam.id}
+              onClick={() => {
+                setCameraPreset(cam.id);
+                setCameraTrigger((n) => n + 1);
+              }}
+              className={`px-2.5 py-1 rounded text-xs ${cameraPreset === cam.id ? 'bg-sky-400 text-slate-950 font-bold' : 'bg-white/10'}`}
+            >
+              {cam.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex-1 relative">
+        <PlayerViewport3D
+          animationId={action}
+          isGoalkeeper={position === 'GK'}
+          kit={{
+            "jersey": "#0891B2",
+            "jerseySecondary": "#155E75",
+            "shorts": "#0F172A",
+            "socks": "#0891B2",
+            "boots": "#F43F5E",
+            "gloves": "#FDE047",
+            "number": 1,
+            "numberColor": "#FFFFFF",
+            "skin": "#E8B894",
+            "hair": "#1C1917",
+            "hairStyle": "short"
+          }}
+          stadiumTheme="night"
+          cameraPreset={cameraPreset}
+          cameraTrigger={cameraTrigger}
+          playing={playing}
+          speed={1}
+          loop={true}
+          flipX={false}
+          showSkeleton={false}
+          showGoal={true}
+          showBall={true}
+          soundEnabled={false}
+          progressOverride={null}
+        />
+      </div>
+
+      <div className="p-3 flex gap-2 overflow-x-auto border-t border-white/10">
+        {posAnimations.map((a) => (
+          <button
+            key={a.id}
+            onClick={() => setAction(a.id)}
+            className={`px-3 py-1.5 rounded text-xs whitespace-nowrap ${action === a.id ? 'bg-emerald-400 text-slate-950' : 'bg-white/10'}`}
+          >
+            {a.nameAr}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+==================== FILE: src/components/PlayerViewport3D.tsx ====================
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { playCueSound } from '../engine/audio';
+import { getAnimationMeta } from '../engine/catalog';
+import { AnimationId, KitConfig } from '../engine/types';
+import { evaluate3DAnimation } from '../engine3d/animations3d';
+import {
+  applyPoseToRig,
+  create3DFootball,
+  create3DGoal,
+  createFootballerRig,
+  detectSoftwareGl,
+  disposeObject3D,
+  FootballerRig,
+  updateFootballerRigAppearance,
+} from '../engine3d/rig3d';
+import { createStadiumEnvironment, StadiumEnv } from '../engine3d/stadium3d';
+import { CameraPreset3D, StadiumTheme3D } from '../engine3d/types3d';
+
+interface PlayerViewport3DProps {
+  animationId: AnimationId;
+  isGoalkeeper: boolean;
+  kit: KitConfig;
+  stadiumTheme: StadiumTheme3D;
+  cameraPreset: CameraPreset3D;
+  cameraTrigger: number;
+  playing: boolean;
+  speed: number;
+  loop: boolean;
+  flipX: boolean;
+  showSkeleton: boolean;
+  showGoal: boolean;
+  showBall: boolean;
+  soundEnabled: boolean;
+  progressOverride: number | null;
+  onProgress?: (progress: number, phaseLabel: string) => void;
+}
+
+const CAMERA_PRESETS: Record<CameraPreset3D, { pos: [number, number, number]; target: [number, number, number] }> = {
+  broadcast: { pos: [4.85, 2.55, 4.35], target: [0, 1.0, 0.55] },
+  side: { pos: [5.8, 1.45, 0.45], target: [0, 1.0, 0.45] },
+  behind: { pos: [0.85, 2.05, -4.45], target: [0, 1.05, 1.2] },
+  front: { pos: [-0.95, 1.75, 5.15], target: [0, 1.0, 0.1] },
+  orbit: { pos: [4.6, 2.25, 4.6], target: [0, 1.0, 0.45] },
+};
+
+interface Particle3D {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  life: number;
+  maxLife: number;
+  color: THREE.Color;
+}
+
+export function PlayerViewport3D({
+  animationId,
+  isGoalkeeper,
+  kit,
+  stadiumTheme,
+  cameraPreset,
+  cameraTrigger,
+  playing,
+  speed,
+  loop,
+  flipX,
+  showSkeleton,
+  showGoal,
+  showBall,
+  soundEnabled,
+  progressOverride,
+  onProgress,
+}: PlayerViewport3DProps) {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const [contextLost, setContextLost] = useState(false);
+
+  const stateRef = useRef({
+    animationId,
+    isGoalkeeper,
+    kit,
+    stadiumTheme,
+    cameraPreset,
+    playing,
+    speed,
+    loop,
+    flipX,
+    showSkeleton,
+    showGoal,
+    showBall,
+    soundEnabled,
+    progressOverride,
+    onProgress,
+  });
+  stateRef.current = {
+    animationId,
+    isGoalkeeper,
+    kit,
+    stadiumTheme,
+    cameraPreset,
+    playing,
+    speed,
+    loop,
+    flipX,
+    showSkeleton,
+    showGoal,
+    showBall,
+    soundEnabled,
+    progressOverride,
+    onProgress,
+  };
+
+  const progressRef = useRef(0);
+  const firedEventsRef = useRef<Set<string>>(new Set());
+  const rigRef = useRef<FootballerRig | null>(null);
+  const stadiumRef = useRef<StadiumEnv | null>(null);
+  const skeletonHelperRef = useRef<THREE.Group | null>(null);
+
+  // Camera transition target state
+  const camTransitionRef = useRef<{
+    active: boolean;
+    pos: THREE.Vector3;
+    target: THREE.Vector3;
+  }>({
+    active: false,
+    pos: new THREE.Vector3(...CAMERA_PRESETS.broadcast.pos),
+    target: new THREE.Vector3(...CAMERA_PRESETS.broadcast.target),
+  });
+
+  // Trigger smooth camera preset change
+  useEffect(() => {
+    const cfg = CAMERA_PRESETS[cameraPreset];
+    camTransitionRef.current.pos.set(...cfg.pos);
+    camTransitionRef.current.target.set(...cfg.target);
+    camTransitionRef.current.active = true;
+  }, [cameraPreset, cameraTrigger]);
+
+  // Reset cycle on animation switch
+  useEffect(() => {
+    progressRef.current = 0;
+    firedEventsRef.current.clear();
+  }, [animationId]);
+
+  // Update kit appearance cleanly without tearing down WebGL
+  useEffect(() => {
+    if (rigRef.current) {
+      updateFootballerRigAppearance(rigRef.current, kit, isGoalkeeper);
+    }
+  }, [kit, isGoalkeeper]);
+
+  // Update stadium lighting/turf theme cleanly
+  useEffect(() => {
+    if (stadiumRef.current) {
+      stadiumRef.current.setTheme(stadiumTheme);
+    }
+  }, [stadiumTheme]);
+
+  // Main WebGL initialization & render loop (mounts once)
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    const isSoftwareGl = detectSoftwareGl();
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftwareGl,
+      powerPreference: 'high-performance',
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    container.appendChild(renderer.domElement);
+
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      setContextLost(true);
+    };
+    const onRestored = () => setContextLost(false);
+    renderer.domElement.addEventListener('webglcontextlost', onLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onRestored);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 160);
+    camera.position.set(...CAMERA_PRESETS.broadcast.pos);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = !isSoftwareGl;
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 1.9;
+    controls.maxDistance = 14;
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.target.set(...CAMERA_PRESETS.broadcast.target);
+    controls.update();
+
+    controls.addEventListener('start', () => {
+      camTransitionRef.current.active = false;
+    });
+
+    // Stadium environment
+    const stadium = createStadiumEnvironment(scene, renderer, stateRef.current.stadiumTheme, isSoftwareGl);
+    stadiumRef.current = stadium;
+
+    // Footballer 3D Rig
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const rig = createFootballerRig(stateRef.current.kit, stateRef.current.isGoalkeeper, maxAniso);
+    rigRef.current = rig;
+    scene.add(rig.root);
+
+    // Subtle soft ground contact shadow disc beneath player
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = 128;
+    shadowCanvas.height = 128;
+    const sctx = shadowCanvas.getContext('2d');
+    if (sctx) {
+      const grad = sctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+      grad.addColorStop(0, 'rgba(0,0,0,0.48)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 128, 128);
+    }
+    const contactShadowTex = new THREE.CanvasTexture(shadowCanvas);
+    const contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.4, 1.4),
+      new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, depthWrite: false, opacity: 0.72 })
+    );
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.position.y = 0.015;
+    scene.add(contactShadow);
+
+    // 3D Ball & Trail Spheres
+    const ballGroup = create3DFootball(maxAniso);
+    scene.add(ballGroup);
+
+    const trailMeshes: THREE.Mesh[] = [];
+    const trailGeo = new THREE.SphereGeometry(0.085, 10, 8);
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(
+        trailGeo,
+        new THREE.MeshBasicMaterial({
+          color: '#FACC15',
+          transparent: true,
+          opacity: 0.28 * (1 - i / 6),
+          depthWrite: false,
+        })
+      );
+      m.visible = false;
+      scene.add(m);
+      trailMeshes.push(m);
+    }
+
+    // 3D Goal
+    const goal = create3DGoal(maxAniso);
+    scene.add(goal.group);
+
+    // Optional 3D Skeleton Inspector Markers
+    const skelGroup = new THREE.Group();
+    skeletonHelperRef.current = skelGroup;
+    const jointNodes = [
+      rig.pelvis,
+      rig.spine,
+      rig.chest,
+      rig.neck,
+      rig.head,
+      rig.hipL,
+      rig.kneeL,
+      rig.ankleL,
+      rig.hipR,
+      rig.kneeR,
+      rig.ankleR,
+      rig.shoulderL,
+      rig.elbowL,
+      rig.wristL,
+      rig.shoulderR,
+      rig.elbowR,
+      rig.wristR,
+    ];
+    const jointDotGeo = new THREE.SphereGeometry(0.036, 10, 8);
+    const jointDotMat = new THREE.MeshBasicMaterial({ color: '#38BDF8', depthTest: false });
+    const jointDots: THREE.Mesh[] = jointNodes.map(() => {
+      const d = new THREE.Mesh(jointDotGeo, jointDotMat);
+      d.renderOrder = 999;
+      skelGroup.add(d);
+      return d;
+    });
+    const boneLinePositions = new Float32Array(16 * 6);
+    const boneLineGeo = new THREE.BufferGeometry();
+    boneLineGeo.setAttribute('position', new THREE.BufferAttribute(boneLinePositions, 3));
+    const boneLines = new THREE.LineSegments(
+      boneLineGeo,
+      new THREE.LineBasicMaterial({ color: '#22C55E', depthTest: false })
+    );
+    boneLines.renderOrder = 998;
+    skelGroup.add(boneLines);
+    scene.add(skelGroup);
+
+    // 3D Turf & Impact Particle Pool (zero GC in loop)
+    const particles: Particle3D[] = [];
+    const maxP = 64;
+    const pGeo = new THREE.BoxGeometry(0.045, 0.025, 0.045);
+    const pMat = new THREE.MeshBasicMaterial({ color: '#FFFFFF' });
+    const pInst = new THREE.InstancedMesh(pGeo, pMat, maxP);
+    pInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    pInst.frustumCulled = false;
+    scene.add(pInst);
+
+    const _dummy = new THREE.Object3D();
+    const _vA = new THREE.Vector3();
+    const _vB = new THREE.Vector3();
+
+    const bonePairs: [number, number][] = [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [0, 5],
+      [5, 6],
+      [6, 7],
+      [0, 8],
+      [8, 9],
+      [9, 10],
+      [2, 11],
+      [11, 12],
+      [12, 13],
+      [2, 14],
+      [14, 15],
+      [15, 16],
+    ];
+
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      camera.aspect = rect.width / rect.height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(rect.width, rect.height, false);
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(container);
+    resize();
+
+    if (!isSoftwareGl) {
+      renderer.compile(scene, camera);
+    }
+
+    let frameId = 0;
+    let lastTs = performance.now();
+    let lastNotify = 0;
+
+    function afterDraw(cb: () => void) {
+      const gl = renderer.getContext() as WebGL2RenderingContext;
+      if (!gl || !gl.fenceSync) {
+        frameId = window.setTimeout(cb, 80);
+        return;
+      }
+      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      const poll = () => {
+        const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+        if (state === gl.UNSIGNALED) {
+          frameId = window.setTimeout(poll, 5);
+        } else {
+          if (sync) gl.deleteSync(sync);
+          frameId = window.setTimeout(cb, 80);
+        }
+      };
+      frameId = window.setTimeout(poll, 5);
+    }
+
+    const spawnBurst = (type: string, pos: [number, number, number], intensity: number, flipped: boolean) => {
+      const px = flipped ? -pos[0] : pos[0];
+      const py = Math.max(0.03, pos[1]);
+      const pz = pos[2];
+      const count = type === 'tackle' ? 18 : type === 'kick' || type === 'save' ? 12 : 6;
+      for (let i = 0; i < count && particles.length < maxP; i++) {
+        const col =
+          type === 'tackle' || type === 'footstep'
+            ? i % 2 === 0
+              ? new THREE.Color('#22C55E')
+              : new THREE.Color('#854D0E')
+            : type === 'save'
+            ? new THREE.Color('#38BDF8')
+            : new THREE.Color('#FACC15');
+        particles.push({
+          x: px + (Math.random() - 0.5) * 0.16,
+          y: py,
+          z: pz + (Math.random() - 0.5) * 0.16,
+          vx: (Math.random() - 0.5) * 3.2 * intensity,
+          vy: (1.2 + Math.random() * 2.8) * intensity,
+          vz: (Math.random() - 0.5) * 3.2 * intensity,
+          life: 0,
+          maxLife: 0.45 + Math.random() * 0.35,
+          color: col,
+        });
+      }
+    };
+
+    const tick = () => {
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+
+      const st = stateRef.current;
+      const meta = getAnimationMeta(st.animationId);
+      const prevT = progressRef.current;
+
+      if (st.progressOverride !== null) {
+        progressRef.current = st.progressOverride;
+      } else if (st.playing) {
+        const nextT = prevT + (dt * st.speed) / meta.durationSec;
+        if (nextT >= 1) {
+          if (st.loop) {
+            progressRef.current = nextT % 1;
+            firedEventsRef.current.clear();
+          } else {
+            progressRef.current = 1;
+          }
+        } else {
+          progressRef.current = nextT;
+        }
+      }
+
+      const t = progressRef.current;
+      const frame = evaluate3DAnimation(st.animationId, t);
+
+      // Apply pose & optional flipX
+      rig.root.scale.x = st.flipX ? -1 : 1;
+      applyPoseToRig(rig, frame.pose, st.isGoalkeeper);
+
+      // Contact shadow tracks pelvis horizontally
+      const worldRootX = (st.flipX ? -1 : 1) * frame.pose.rootPos[0];
+      contactShadow.position.set(worldRootX, 0.015, frame.pose.rootPos[2]);
+      const heightScale = Math.max(0.45, 1 - Math.max(0, frame.pose.rootPos[1] - 0.96) * 0.5);
+      contactShadow.scale.setScalar(heightScale);
+
+      // 3D Ball & trail
+      ballGroup.visible = st.showBall && frame.ball.visible;
+      if (ballGroup.visible) {
+        ballGroup.position.set(
+          (st.flipX ? -1 : 1) * frame.ball.pos[0],
+          frame.ball.pos[1],
+          frame.ball.pos[2]
+        );
+        ballGroup.rotation.set(frame.ball.rot[0], frame.ball.rot[1], frame.ball.rot[2]);
+      }
+
+      for (let i = 0; i < trailMeshes.length; i++) {
+        const tm = trailMeshes[i];
+        if (ballGroup.visible && frame.ball.trail) {
+          const prevFrame = evaluate3DAnimation(st.animationId, (t - (i + 1) * 0.016 + 1) % 1);
+          tm.visible = prevFrame.ball.visible;
+          tm.position.set(
+            (st.flipX ? -1 : 1) * prevFrame.ball.pos[0],
+            prevFrame.ball.pos[1],
+            prevFrame.ball.pos[2]
+          );
+          tm.scale.setScalar(1 - i * 0.13);
+        } else {
+          tm.visible = false;
+        }
+      }
+
+      // 3D Goal & deformable net
+      goal.group.visible = st.showGoal && frame.goal.visible;
+      if (goal.group.visible) {
+        goal.group.position.set(frame.goal.pos[0], frame.goal.pos[1], frame.goal.pos[2]);
+        goal.group.rotation.y = frame.goal.rotY;
+        const hitLocal = frame.goal.impactLocal
+          ? ([st.flipX ? -frame.goal.impactLocal[0] : frame.goal.impactLocal[0], frame.goal.impactLocal[1], frame.goal.impactLocal[2]] as [number, number, number])
+          : undefined;
+        goal.updateNet(frame.goal.impact ?? 0, hitLocal);
+      }
+
+      // Events (particles & procedural audio cues)
+      if (st.playing && st.progressOverride === null) {
+        for (const ev of frame.events) {
+          const key = `${ev.type}_${ev.t.toFixed(2)}`;
+          const crossed =
+            (prevT <= ev.t && t >= ev.t) || (t < prevT && (ev.t >= prevT || ev.t <= t));
+          if (crossed && !firedEventsRef.current.has(key)) {
+            firedEventsRef.current.add(key);
+            spawnBurst(ev.type, ev.pos, ev.intensity, st.flipX);
+            if (st.soundEnabled) {
+              playCueSound(ev.type, ev.intensity);
+            }
+          }
+        }
+      }
+
+      // Update 3D particle pool
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life += dt;
+        if (p.life >= p.maxLife) {
+          particles.splice(i, 1);
+          continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+        p.vy -= 8.8 * dt;
+        if (p.y < 0.02) {
+          p.y = 0.02;
+          p.vy *= -0.3;
+        }
+      }
+      for (let i = 0; i < maxP; i++) {
+        if (i < particles.length) {
+          const p = particles[i];
+          const s = 1 - p.life / p.maxLife;
+          _dummy.position.set(p.x, p.y, p.z);
+          _dummy.scale.setScalar(s);
+          _dummy.rotation.set(p.life * 6, p.life * 4, 0);
+          _dummy.updateMatrix();
+          pInst.setMatrixAt(i, _dummy.matrix);
+          pInst.setColorAt(i, p.color);
+        } else {
+          _dummy.position.set(0, -100, 0);
+          _dummy.scale.setScalar(0.0001);
+          _dummy.updateMatrix();
+          pInst.setMatrixAt(i, _dummy.matrix);
+        }
+      }
+      pInst.instanceMatrix.needsUpdate = true;
+      if (pInst.instanceColor) pInst.instanceColor.needsUpdate = true;
+
+      // Update 3D Skeleton overlay if active
+      skelGroup.visible = st.showSkeleton;
+      if (st.showSkeleton) {
+        rig.root.updateMatrixWorld(true);
+        for (let i = 0; i < jointNodes.length; i++) {
+          jointNodes[i].getWorldPosition(_vA);
+          jointDots[i].position.copy(_vA);
+        }
+        const posArr = boneLineGeo.attributes.position as THREE.BufferAttribute;
+        for (let i = 0; i < bonePairs.length; i++) {
+          const [a, b] = bonePairs[i];
+          jointNodes[a].getWorldPosition(_vA);
+          jointNodes[b].getWorldPosition(_vB);
+          posArr.setXYZ(i * 2, _vA.x, _vA.y, _vA.z);
+          posArr.setXYZ(i * 2 + 1, _vB.x, _vB.y, _vB.z);
+        }
+        posArr.needsUpdate = true;
+      }
+
+      // Smooth damped camera preset transitions & optional 360 orbit
+      if (st.cameraPreset === 'orbit') {
+        controls.autoRotate = !isSoftwareGl;
+        controls.autoRotateSpeed = 1.6;
+      } else {
+        controls.autoRotate = false;
+      }
+      if (camTransitionRef.current.active) {
+        const lambda = 6.5;
+        camera.position.x = THREE.MathUtils.damp(camera.position.x, camTransitionRef.current.pos.x, lambda, dt);
+        camera.position.y = THREE.MathUtils.damp(camera.position.y, camTransitionRef.current.pos.y, lambda, dt);
+        camera.position.z = THREE.MathUtils.damp(camera.position.z, camTransitionRef.current.pos.z, lambda, dt);
+        controls.target.x = THREE.MathUtils.damp(controls.target.x, camTransitionRef.current.target.x, lambda, dt);
+        controls.target.y = THREE.MathUtils.damp(controls.target.y, camTransitionRef.current.target.y, lambda, dt);
+        controls.target.z = THREE.MathUtils.damp(controls.target.z, camTransitionRef.current.target.z, lambda, dt);
+        if (camera.position.distanceTo(camTransitionRef.current.pos) < 0.03) {
+          camTransitionRef.current.active = false;
+        }
+      }
+
+      stadium.update(dt);
+      controls.update();
+      renderer.render(scene, camera);
+
+      if (st.onProgress && now - lastNotify > 50) {
+        lastNotify = now;
+        st.onProgress(t, frame.phaseLabel);
+      }
+
+      if (isSoftwareGl) {
+        afterDraw(tick);
+      } else {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    tick();
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+      ro.disconnect();
+      controls.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost', onLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onRestored);
+      stadium.dispose();
+      disposeObject3D(rig.root);
+      disposeObject3D(ballGroup);
+      disposeObject3D(goal.group);
+      contactShadowTex.dispose();
+      contactShadow.geometry.dispose();
+      (contactShadow.material as THREE.Material).dispose();
+      trailGeo.dispose();
+      jointDotGeo.dispose();
+      jointDotMat.dispose();
+      boneLineGeo.dispose();
+      pGeo.dispose();
+      pMat.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
+    };
+  }, []);
+
+  return (
+    <div className="relative w-full h-full">
+      <div ref={mountRef} className="w-full h-full" />
+      {contextLost && (
+        <div className="absolute inset-0 flex items-center justify-center bg-[#090F16] text-slate-300 text-sm">
+          تم إيقاف سياق WebGL مؤقتاً — أعد تحميل الصفحة إذا لم يتم الاستئناف تلقائياً.
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+==================== FILE: src/engine3d/rig3d.ts ====================
+import * as THREE from 'three';
+import { HairStyle, KitConfig } from '../engine/types';
+import { FootballerRig, Pose3D } from './types3d';
+export type { FootballerRig };
+
+export function detectSoftwareGl(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return true;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    const gpu = String(gl.getParameter(param) || '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+  } catch {
+    return false;
+  }
+}
+
+// Procedural sculpted athletic torso profile (LatheGeometry)
+function createSculptedLimbGeo(
+  rTop: number,
+  rMid: number,
+  rBot: number,
+  length: number,
+  radialSegments = 16
+): THREE.LatheGeometry {
+  const pts: THREE.Vector2[] = [];
+  const steps = 10;
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const y = -u * length;
+    // Smooth muscle taper: fuller upper-mid, narrower joint ends
+    let r: number;
+    if (u < 0.35) {
+      const k = u / 0.35;
+      r = THREE.MathUtils.lerp(rTop, rMid, Math.sin((k * Math.PI) / 2));
+    } else {
+      const k = (u - 0.35) / 0.65;
+      r = THREE.MathUtils.lerp(rMid, rBot, k * k * (3 - 2 * k));
+    }
+    pts.push(new THREE.Vector2(Math.max(0.004, r), y));
+  }
+  const geo = new THREE.LatheGeometry(pts, radialSegments);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Procedural jersey texture with front & back kit number, subtle fabric weave & collar stripe
+function drawJerseyCanvas(canvas: HTMLCanvasElement, kit: KitConfig) {
+  const w = 512;
+  const h = 512;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  // Base jersey color
+  ctx.fillStyle = kit.jersey;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle vertical athletic fabric weave
+  ctx.fillStyle = 'rgba(255,255,255,0.035)';
+  for (let x = 0; x < w; x += 8) {
+    ctx.fillRect(x, 0, 3, h);
+  }
+
+  // Secondary shoulder/side trim panels
+  ctx.fillStyle = kit.jerseySecondary;
+  ctx.fillRect(0, 0, w, 46);
+  ctx.fillRect(w * 0.22, 0, 26, h);
+  ctx.fillRect(w * 0.72, 0, 26, h);
+
+  // Chest sponsor-like subtle geometric crest bar
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(w * 0.56, 118, 42, 42);
+
+  // Front small number (around UV x=0.75)
+  ctx.fillStyle = kit.numberColor;
+  ctx.font = '800 54px "Cairo", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(kit.number), w * 0.5, 225);
+
+  // Back large kit number (around UV x=0.0 / seam or 0.0..0.25)
+  ctx.font = '800 132px "Cairo", sans-serif';
+  ctx.fillText(String(kit.number), w * 0.02, 235);
+  ctx.fillText(String(kit.number), w * 0.98, 235);
+}
+
+// Create hair mesh variants
+function buildHairGroup(style: HairStyle, hairMat: THREE.Material): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'Hair';
+
+  if (style === 'buzz') {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.106, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+    cap.position.y = 0.008;
+    cap.castShadow = true;
+    g.add(cap);
+    return g;
+  }
+
+  if (style === 'short' || style === 'fade') {
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.109, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+    crown.scale.set(0.96, 1.05, 1.04);
+    crown.position.set(0, 0.012, -0.006);
+    crown.castShadow = true;
+    g.add(crown);
+
+    const topWave = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.042, 0.14), hairMat);
+    topWave.position.set(0, 0.095, 0.01);
+    topWave.rotation.x = -0.14;
+    topWave.castShadow = true;
+    g.add(topWave);
+
+    if (style === 'short') {
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.075, 0.05), hairMat);
+      back.position.set(0, 0.015, -0.085);
+      g.add(back);
+    }
+    return g;
+  }
+
+  if (style === 'curly') {
+    const offsets: [number, number, number, number][] = [
+      [0, 0.105, 0.01, 0.052],
+      [-0.05, 0.095, 0, 0.046],
+      [0.05, 0.095, 0, 0.046],
+      [0, 0.085, -0.055, 0.05],
+      [-0.065, 0.05, -0.045, 0.044],
+      [0.065, 0.05, -0.045, 0.044],
+      [0, 0.095, 0.055, 0.044],
+      [-0.042, 0.075, 0.048, 0.04],
+      [0.042, 0.075, 0.048, 0.04],
+    ];
+    for (const [x, y, z, r] of offsets) {
+      const curl = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), hairMat);
+      curl.position.set(x, y, z);
+      curl.castShadow = true;
+      g.add(curl);
+    }
+    return g;
+  }
+
+  // Long
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+  crown.position.set(0, 0.01, -0.008);
+  crown.castShadow = true;
+  g.add(crown);
+  const mane = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.18, 14), hairMat);
+  mane.position.set(0, -0.055, -0.065);
+  mane.rotation.x = 0.18;
+  mane.castShadow = true;
+  g.add(mane);
+  return g;
+}
+
+// Build composite multi-part football boot (soleplate, upper vamp, heel cup, collar, 6 studs)
+function buildBootGroup(
+  bootMat: THREE.Material,
+  sockMat: THREE.Material,
+  metalMat: THREE.Material,
+  soleMat: THREE.Material
+): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'Boot';
+
+  // Ankle collar
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.04, 14), sockMat);
+  collar.position.set(0, -0.01, 0);
+  collar.castShadow = true;
+  g.add(collar);
+
+  // Boot upper vamp
+  const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.044, 0.135, 8, 14), bootMat);
+  upper.rotation.x = Math.PI / 2;
+  upper.scale.set(0.95, 1.0, 0.72);
+  upper.position.set(0, -0.042, 0.052);
+  upper.castShadow = true;
+  g.add(upper);
+
+  // Heel stabilizer cup
+  const heel = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.046, 0.052, 14), bootMat);
+  heel.position.set(0, -0.036, -0.01);
+  heel.castShadow = true;
+  g.add(heel);
+
+  // White/graphite soleplate
+  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.014, 0.225), soleMat);
+  sole.position.set(0, -0.072, 0.05);
+  sole.castShadow = true;
+  g.add(sole);
+
+  // 6 metallic studs contacting y ~ -0.088
+  const studGeo = new THREE.CylinderGeometry(0.007, 0.005, 0.016, 8);
+  const studCoords: [number, number][] = [
+    [-0.025, -0.03],
+    [0.025, -0.03],
+    [-0.028, 0.06],
+    [0.028, 0.06],
+    [-0.022, 0.125],
+    [0.022, 0.125],
+  ];
+  for (const [sx, sz] of studCoords) {
+    const stud = new THREE.Mesh(studGeo, metalMat);
+    stud.position.set(sx, -0.082, sz);
+    g.add(stud);
+  }
+
+  return g;
+}
+
+// Build hand & padded goalkeeper glove
+function buildHandAndGlove(
+  skinMat: THREE.Material,
+  gloveMat: THREE.Material,
+  strapMat: THREE.Material,
+  side: 1 | -1
+): { hand: THREE.Group; glove: THREE.Group } {
+  const hand = new THREE.Group();
+  hand.name = side > 0 ? 'HandL' : 'HandR';
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.078, 0.064), skinMat);
+  palm.position.y = -0.04;
+  palm.castShadow = true;
+  hand.add(palm);
+
+  const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.032, 4, 8), skinMat);
+  thumb.position.set(side * 0.012, -0.035, 0.036);
+  thumb.rotation.x = 0.55;
+  hand.add(thumb);
+
+  const glove = new THREE.Group();
+  glove.name = side > 0 ? 'GloveL' : 'GloveR';
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.045, 12), strapMat);
+  cuff.position.y = -0.012;
+  glove.add(cuff);
+
+  const mitt = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.105, 0.088), gloveMat);
+  mitt.position.y = -0.065;
+  mitt.castShadow = true;
+  glove.add(mitt);
+
+  const gloveThumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.04, 6, 10), gloveMat);
+  gloveThumb.position.set(side * 0.016, -0.052, 0.048);
+  gloveThumb.rotation.x = 0.6;
+  glove.add(gloveThumb);
+
+  return { hand, glove };
+}
+
+export function createFootballerRig(kit: KitConfig, isGoalkeeper: boolean, maxAnisotropy = 4): FootballerRig {
+  const jerseyCanvas = document.createElement('canvas');
+  drawJerseyCanvas(jerseyCanvas, kit);
+  const jerseyTexture = new THREE.CanvasTexture(jerseyCanvas);
+  jerseyTexture.colorSpace = THREE.SRGBColorSpace;
+  jerseyTexture.anisotropy = maxAnisotropy;
+
+  const materials = {
+    jersey: new THREE.MeshStandardMaterial({
+      map: jerseyTexture,
+      roughness: 0.72,
+      metalness: 0.04,
+    }),
+    jerseyAccent: new THREE.MeshStandardMaterial({
+      color: kit.jerseySecondary,
+      roughness: 0.68,
+      metalness: 0.06,
+    }),
+    shorts: new THREE.MeshStandardMaterial({
+      color: kit.shorts,
+      roughness: 0.76,
+      metalness: 0.02,
+    }),
+    socks: new THREE.MeshStandardMaterial({
+      color: kit.socks,
+      roughness: 0.82,
+      metalness: 0.02,
+    }),
+    skin: new THREE.MeshStandardMaterial({
+      color: kit.skin,
+      roughness: 0.56,
+      metalness: 0.02,
+    }),
+    hair: new THREE.MeshStandardMaterial({
+      color: kit.hair,
+      roughness: 0.84,
+      metalness: 0.05,
+    }),
+    boots: new THREE.MeshStandardMaterial({
+      color: kit.boots,
+      roughness: 0.28,
+      metalness: 0.18,
+    }),
+    gloves: new THREE.MeshStandardMaterial({
+      color: kit.gloves,
+      roughness: 0.52,
+      metalness: 0.08,
+    }),
+  };
+
+  const strapMat = new THREE.MeshStandardMaterial({ color: '#0F172A', roughness: 0.45, metalness: 0.2 });
+  const soleMat = new THREE.MeshStandardMaterial({ color: '#E2E8F0', roughness: 0.35, metalness: 0.25 });
+  const metalMat = new THREE.MeshStandardMaterial({ color: '#CBD5E1', roughness: 0.2, metalness: 0.88 });
+  const eyeMat = new THREE.MeshStandardMaterial({ color: '#0F172A', roughness: 0.25, metalness: 0.1 });
+
+  const root = new THREE.Group();
+  root.name = 'FootballerRoot';
+
+  const pelvis = new THREE.Group();
+  pelvis.name = 'Pelvis';
+  pelvis.position.set(0, 0.96, 0);
+  root.add(pelvis);
+
+  // Pelvis shorts block
+  const pelvisMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.155, 0.16, 18), materials.shorts);
+  pelvisMesh.scale.set(1.12, 1, 0.78);
+  pelvisMesh.position.y = 0.02;
+  pelvisMesh.castShadow = true;
+  pelvis.add(pelvisMesh);
+
+  // Waistband trim
+  const waistTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.148, 0.032, 18), materials.jerseyAccent);
+  waistTrim.scale.set(1.13, 1, 0.79);
+  waistTrim.position.y = 0.095;
+  pelvis.add(waistTrim);
+
+  // Spine & Chest
+  const spine = new THREE.Group();
+  spine.name = 'Spine';
+  spine.position.set(0, 0.1, 0);
+  pelvis.add(spine);
+
+  const lowerTorso = new THREE.Mesh(createSculptedLimbGeo(0.155, 0.148, 0.142, 0.22, 18), materials.jersey);
+  lowerTorso.scale.set(1.12, -1, 0.78); // flip Lathe upward
+  lowerTorso.castShadow = true;
+  spine.add(lowerTorso);
+
+  const chest = new THREE.Group();
+  chest.name = 'Chest';
+  chest.position.set(0, 0.21, 0);
+  spine.add(chest);
+
+  const upperTorso = new THREE.Mesh(createSculptedLimbGeo(0.19, 0.175, 0.15, 0.26, 20), materials.jersey);
+  upperTorso.scale.set(1.18, -1, 0.76);
+  upperTorso.castShadow = true;
+  chest.add(upperTorso);
+
+  // Collar ring
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.016, 10, 20), materials.jerseyAccent);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.set(0, 0.255, 0.006);
+  chest.add(collar);
+
+  // Neck & Head
+  const neck = new THREE.Group();
+  neck.name = 'Neck';
+  neck.position.set(0, 0.26, 0);
+  chest.add(neck);
+
+  const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.09, 14), materials.skin);
+  neckMesh.position.y = 0.04;
+  neckMesh.castShadow = true;
+  neck.add(neckMesh);
+
+  const head = new THREE.Group();
+  head.name = 'Head';
+  head.position.set(0, 0.09, 0.008);
+  neck.add(head);
+
+  const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.106, 22, 18), materials.skin);
+  cranium.scale.set(0.92, 1.08, 1.0);
+  cranium.position.y = 0.068;
+  cranium.castShadow = true;
+  head.add(cranium);
+
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.075, 0.11), materials.skin);
+  jaw.position.set(0, 0.025, 0.032);
+  head.add(jaw);
+
+  // Nose bridge & Ears
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.042, 8), materials.skin);
+  nose.rotation.x = Math.PI * 0.42;
+  nose.position.set(0, 0.062, 0.105);
+  head.add(nose);
+
+  const earGeo = new THREE.SphereGeometry(0.022, 10, 10);
+  for (const s of [-1, 1]) {
+    const ear = new THREE.Mesh(earGeo, materials.skin);
+    ear.scale.set(0.45, 1, 0.7);
+    ear.position.set(s * 0.098, 0.062, -0.005);
+    head.add(ear);
+  }
+
+  // Eyes & athletic brows
+  const eyeGeo = new THREE.SphereGeometry(0.011, 10, 10);
+  const browGeo = new THREE.BoxGeometry(0.032, 0.008, 0.012);
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(eyeGeo, eyeMat);
+    eye.position.set(s * 0.036, 0.078, 0.092);
+    head.add(eye);
+    const brow = new THREE.Mesh(browGeo, materials.hair);
+    brow.position.set(s * 0.036, 0.094, 0.095);
+    head.add(brow);
+  }
+
+  const hairGroup = buildHairGroup(kit.hairStyle, materials.hair);
+  hairGroup.position.y = 0.068;
+  head.add(hairGroup);
+
+  // Build Legs (Left = +X, Right = -X)
+  const buildLeg = (side: 1 | -1) => {
+    const hip = new THREE.Group();
+    hip.name = side > 0 ? 'HipL' : 'HipR';
+    hip.position.set(side * 0.098, -0.02, 0);
+    pelvis.add(hip);
+
+    // Shorts leg cuff
+    const shortLeg = new THREE.Mesh(createSculptedLimbGeo(0.098, 0.092, 0.084, 0.24, 16), materials.shorts);
+    shortLeg.castShadow = true;
+    hip.add(shortLeg);
+
+    // Lower bare thigh
+    const thighSkin = new THREE.Mesh(createSculptedLimbGeo(0.08, 0.072, 0.062, 0.19, 14), materials.skin);
+    thighSkin.position.y = -0.22;
+    thighSkin.castShadow = true;
+    hip.add(thighSkin);
+
+    const knee = new THREE.Group();
+    knee.name = side > 0 ? 'KneeL' : 'KneeR';
+    knee.position.set(0, -0.43, 0);
+    hip.add(knee);
+
+    const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), materials.skin);
+    knee.add(kneeCap);
+
+    // Tall soccer sock
+    const shin = new THREE.Mesh(createSculptedLimbGeo(0.058, 0.064, 0.044, 0.4, 16), materials.socks);
+    shin.position.y = -0.02;
+    shin.castShadow = true;
+    knee.add(shin);
+
+    // Sock top trim stripe
+    const sockStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.061, 0.026, 16), soleMat);
+    sockStripe.position.y = -0.055;
+    knee.add(sockStripe);
+
+    const ankle = new THREE.Group();
+    ankle.name = side > 0 ? 'AnkleL' : 'AnkleR';
+    ankle.position.set(0, -0.425, 0);
+    knee.add(ankle);
+
+    const boot = buildBootGroup(materials.boots, materials.socks, metalMat, soleMat);
+    ankle.add(boot);
+
+    return { hip, knee, ankle };
+  };
+
+  const legL = buildLeg(1);
+  const legR = buildLeg(-1);
+
+  // Build Arms (Left = +X, Right = -X)
+  const buildArm = (side: 1 | -1) => {
+    const shoulder = new THREE.Group();
+    shoulder.name = side > 0 ? 'ShoulderL' : 'ShoulderR';
+    shoulder.position.set(side * 0.225, 0.22, 0);
+    chest.add(shoulder);
+
+    // Shoulder ball + jersey sleeve
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.066, 14, 12), materials.jerseyAccent);
+    cap.castShadow = true;
+    shoulder.add(cap);
+
+    const sleeve = new THREE.Mesh(createSculptedLimbGeo(0.065, 0.058, 0.054, 0.19, 14), materials.jersey);
+    sleeve.castShadow = true;
+    shoulder.add(sleeve);
+
+    const upperSkin = new THREE.Mesh(
+      createSculptedLimbGeo(0.05, 0.047, 0.042, 0.13, 12),
+      isGoalkeeper ? materials.jerseyAccent : materials.skin
+    );
+    upperSkin.position.y = -0.17;
+    upperSkin.castShadow = true;
+    shoulder.add(upperSkin);
+
+    const elbow = new THREE.Group();
+    elbow.name = side > 0 ? 'ElbowL' : 'ElbowR';
+    elbow.position.set(0, -0.295, 0);
+    shoulder.add(elbow);
+
+    const elbowJoint = new THREE.Mesh(
+      new THREE.SphereGeometry(0.041, 10, 10),
+      isGoalkeeper ? materials.jerseyAccent : materials.skin
+    );
+    elbow.add(elbowJoint);
+
+    const forearm = new THREE.Mesh(
+      createSculptedLimbGeo(0.043, 0.041, 0.032, 0.25, 12),
+      isGoalkeeper ? materials.jerseyAccent : materials.skin
+    );
+    forearm.castShadow = true;
+    elbow.add(forearm);
+
+    const wrist = new THREE.Group();
+    wrist.name = side > 0 ? 'WristL' : 'WristR';
+    wrist.position.set(0, -0.255, 0);
+    elbow.add(wrist);
+
+    const { hand, glove } = buildHandAndGlove(materials.skin, materials.gloves, strapMat, side);
+    hand.visible = !isGoalkeeper;
+    glove.visible = isGoalkeeper;
+    wrist.add(hand);
+    wrist.add(glove);
+
+    return { shoulder, elbow, wrist, hand, glove };
+  };
+
+  const armL = buildArm(1);
+  const armR = buildArm(-1);
+
+  return {
+    root,
+    pelvis,
+    spine,
+    chest,
+    neck,
+    head,
+    hairGroup,
+    hipL: legL.hip,
+    kneeL: legL.knee,
+    ankleL: legL.ankle,
+    hipR: legR.hip,
+    kneeR: legR.knee,
+    ankleR: legR.ankle,
+    shoulderL: armL.shoulder,
+    elbowL: armL.elbow,
+    wristL: armL.wrist,
+    gloveL: armL.glove,
+    handL: armL.hand,
+    shoulderR: armR.shoulder,
+    elbowR: armR.elbow,
+    wristR: armR.wrist,
+    gloveR: armR.glove,
+    handR: armR.hand,
+    materials,
+    jerseyTexture,
+  };
+}
+
+export function updateFootballerRigAppearance(rig: FootballerRig, kit: KitConfig, isGoalkeeper: boolean) {
+  const canvas = rig.jerseyTexture.image as HTMLCanvasElement;
+  drawJerseyCanvas(canvas, kit);
+  rig.jerseyTexture.needsUpdate = true;
+
+  rig.materials.jerseyAccent.color.set(kit.jerseySecondary);
+  rig.materials.shorts.color.set(kit.shorts);
+  rig.materials.socks.color.set(kit.socks);
+  rig.materials.skin.color.set(kit.skin);
+  rig.materials.hair.color.set(kit.hair);
+  rig.materials.boots.color.set(kit.boots);
+  rig.materials.gloves.color.set(kit.gloves);
+
+  // Swap hair style cleanly
+  if (rig.head) {
+    rig.head.remove(rig.hairGroup);
+    rig.hairGroup.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        (obj as THREE.Mesh).geometry.dispose();
+      }
+    });
+    rig.hairGroup = buildHairGroup(kit.hairStyle, rig.materials.hair);
+    rig.hairGroup.position.y = 0.068;
+    rig.head.add(rig.hairGroup);
+  }
+
+  rig.handL.visible = !isGoalkeeper;
+  rig.handR.visible = !isGoalkeeper;
+  rig.gloveL.visible = isGoalkeeper;
+  rig.gloveR.visible = isGoalkeeper;
+}
+
+export function applyPoseToRig(rig: FootballerRig, pose: Pose3D, isGoalkeeperDefault: boolean) {
+  rig.pelvis.position.set(pose.rootPos[0], pose.rootPos[1], pose.rootPos[2]);
+  rig.pelvis.rotation.set(pose.rootRot[0], pose.rootRot[1], pose.rootRot[2]);
+
+  rig.spine.rotation.set(pose.spine[0], pose.spine[1], pose.spine[2]);
+  rig.chest.rotation.set(pose.chest[0], pose.chest[1], pose.chest[2]);
+  rig.neck.rotation.set(pose.neck[0], pose.neck[1], pose.neck[2]);
+  rig.head.rotation.set(pose.head[0], pose.head[1], pose.head[2]);
+
+  rig.hipL.rotation.set(pose.hipL[0], pose.hipL[1], pose.hipL[2]);
+  rig.kneeL.rotation.set(pose.kneeL[0], pose.kneeL[1], pose.kneeL[2]);
+  rig.ankleL.rotation.set(pose.ankleL[0], pose.ankleL[1], pose.ankleL[2]);
+
+  rig.hipR.rotation.set(pose.hipR[0], pose.hipR[1], pose.hipR[2]);
+  rig.kneeR.rotation.set(pose.kneeR[0], pose.kneeR[1], pose.kneeR[2]);
+  rig.ankleR.rotation.set(pose.ankleR[0], pose.ankleR[1], pose.ankleR[2]);
+
+  rig.shoulderL.rotation.set(pose.shoulderL[0], pose.shoulderL[1], pose.shoulderL[2]);
+  rig.elbowL.rotation.set(pose.elbowL[0], pose.elbowL[1], pose.elbowL[2]);
+  rig.wristL.rotation.set(pose.wristL[0], pose.wristL[1], pose.wristL[2]);
+
+  rig.shoulderR.rotation.set(pose.shoulderR[0], pose.shoulderR[1], pose.shoulderR[2]);
+  rig.elbowR.rotation.set(pose.elbowR[0], pose.elbowR[1], pose.elbowR[2]);
+  rig.wristR.rotation.set(pose.wristR[0], pose.wristR[1], pose.wristR[2]);
+
+  const showG = pose.showGloves ?? isGoalkeeperDefault;
+  rig.gloveL.visible = showG;
+  rig.gloveR.visible = showG;
+  rig.handL.visible = !showG;
+  rig.handR.visible = !showG;
+}
+
+// Create realistic 3D football with procedural pentagon texture
+export function create3DFootball(maxAnisotropy = 4): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'MatchBall';
+
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillRect(0, 0, 512, 256);
+
+    // Subtle hexagonal seam lines
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+    ctx.lineWidth = 2;
+    for (let x = 0; x <= 512; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + 32, 256);
+      ctx.stroke();
+    }
+
+    // Classic dark pentagons distributed cleanly across equirectangular UV
+    ctx.fillStyle = '#0F172A';
+    const spots = [
+      [64, 64],
+      [192, 64],
+      [320, 64],
+      [448, 64],
+      [128, 128],
+      [256, 128],
+      [384, 128],
+      [64, 192],
+      [192, 192],
+      [320, 192],
+      [448, 192],
+    ];
+    for (const [cx, cy] of spots) {
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        const px = cx + Math.cos(a) * 20;
+        const py = cy + Math.sin(a) * 20;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAnisotropy;
+
+  const mat = new THREE.MeshPhysicalMaterial({
+    map: tex,
+    roughness: 0.28,
+    metalness: 0.04,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.22,
+  });
+
+  const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.112, 28, 22), mat);
+  sphere.castShadow = true;
+  sphere.receiveShadow = true;
+  group.add(sphere);
+
+  return group;
+}
+
+// Procedural woven square football net texture (transparent alpha mesh)
+function createGoalNetTexture(maxAnisotropy = 4): THREE.CanvasTexture {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, size, size);
+    const cells = 4;
+    const step = size / cells;
+
+    // Subtle cord shadow/thickness
+    ctx.strokeStyle = 'rgba(241, 245, 249, 0.92)';
+    ctx.lineWidth = 5;
+    for (let i = 0; i <= cells; i++) {
+      const p = i * step;
+      ctx.beginPath();
+      ctx.moveTo(p, 0);
+      ctx.lineTo(p, size);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, p);
+      ctx.lineTo(size, p);
+      ctx.stroke();
+    }
+
+    // Woven knot dots at cord intersections
+    ctx.fillStyle = '#FFFFFF';
+    for (let ix = 0; ix <= cells; ix++) {
+      for (let iy = 0; iy <= cells; iy++) {
+        ctx.beginPath();
+        ctx.arc(ix * step, iy * step, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = maxAnisotropy;
+  return tex;
+}
+
+// Create realistic 3D Stadium Goal (regulation 2.44m high x 6.6m wide) with deformable woven net
+export function create3DGoal(
+  maxAnisotropy = 4
+): { group: THREE.Group; updateNet: (impact: number, localHit?: [number, number, number]) => void } {
+  const group = new THREE.Group();
+  group.name = 'StadiumGoal';
+
+  // Open mouth sits at local z = 0 facing -Z; net extends backward into +Z
+  const W = 6.6;
+  const H = 2.44;
+  const D = 1.8;
+  const postR = 0.06;
+
+  const postMat = new THREE.MeshPhysicalMaterial({
+    color: '#F8FAFC',
+    roughness: 0.24,
+    metalness: 0.22,
+    clearcoat: 0.4,
+    clearcoatRoughness: 0.25,
+  });
+  const stanchionMat = new THREE.MeshStandardMaterial({
+    color: '#94A3B8',
+    roughness: 0.36,
+    metalness: 0.72,
+  });
+  const socketMat = new THREE.MeshStandardMaterial({
+    color: '#1E293B',
+    roughness: 0.55,
+    metalness: 0.4,
+  });
+
+  // Ground white goal line strip beneath posts (polygonOffset avoids Z-fighting)
+  const goalLineMat = new THREE.MeshStandardMaterial({
+    color: '#F8FAFC',
+    roughness: 0.9,
+    metalness: 0.02,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+  const goalLine = new THREE.Mesh(new THREE.PlaneGeometry(W + 2.4, 0.12), goalLineMat);
+  goalLine.rotation.x = -Math.PI / 2;
+  goalLine.position.set(0, 0.008, 0);
+  goalLine.receiveShadow = true;
+  group.add(goalLine);
+
+  // Left & Right front uprights + ground sockets + top rounded corner joints
+  const elbowR = 0.14;
+  const uprightH = H - elbowR;
+  const postGeo = new THREE.CylinderGeometry(postR, postR, uprightH, 16);
+  const socketGeo = new THREE.CylinderGeometry(postR * 1.32, postR * 1.4, 0.06, 16);
+
+  for (const sx of [-W / 2, W / 2]) {
+    const post = new THREE.Mesh(postGeo, postMat);
+    post.position.set(sx, uprightH / 2, 0);
+    post.castShadow = true;
+    post.receiveShadow = true;
+    group.add(post);
+
+    const socket = new THREE.Mesh(socketGeo, socketMat);
+    socket.position.set(sx, 0.03, 0);
+    group.add(socket);
+
+    // 90-degree top corner elbow
+    const elbow = new THREE.Mesh(new THREE.TorusGeometry(elbowR, postR, 12, 16, Math.PI / 2), postMat);
+    if (sx < 0) {
+      elbow.position.set(-W / 2 + elbowR, H - elbowR, 0);
+      elbow.rotation.z = Math.PI / 2;
+    } else {
+      elbow.position.set(W / 2 - elbowR, H - elbowR, 0);
+      elbow.rotation.z = 0;
+    }
+    elbow.castShadow = true;
+    group.add(elbow);
+  }
+
+  // Crossbar spanning between top corner elbows
+  const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(postR, postR, W - elbowR * 2, 16), postMat);
+  crossbar.rotation.z = Math.PI / 2;
+  crossbar.position.set(0, H, 0);
+  crossbar.castShadow = true;
+  crossbar.receiveShadow = true;
+  group.add(crossbar);
+
+  // Ground base frame (left side bar, right side bar, weighted back bar)
+  const backBar = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, W, 12), stanchionMat);
+  backBar.rotation.z = Math.PI / 2;
+  backBar.position.set(0, 0.038, D);
+  backBar.castShadow = true;
+  group.add(backBar);
+
+  const sideBaseGeo = new THREE.CylinderGeometry(0.035, 0.035, D, 12);
+  const topDepth = D * 0.72;
+  const topBarGeo = new THREE.CylinderGeometry(0.032, 0.032, topDepth, 12);
+  const diagLen = Math.hypot(H - 0.038, D - topDepth);
+  const diagGeo = new THREE.CylinderGeometry(0.03, 0.03, diagLen, 12);
+
+  for (const sx of [-W / 2, W / 2]) {
+    // Side ground rail
+    const sideBase = new THREE.Mesh(sideBaseGeo, stanchionMat);
+    sideBase.rotation.x = Math.PI / 2;
+    sideBase.position.set(sx, 0.035, D / 2);
+    sideBase.castShadow = true;
+    group.add(sideBase);
+
+    // Top support bar extending back from upright
+    const topStrut = new THREE.Mesh(topBarGeo, stanchionMat);
+    topStrut.rotation.x = Math.PI / 2;
+    topStrut.position.set(sx, H, topDepth / 2);
+    topStrut.castShadow = true;
+    group.add(topStrut);
+
+    // Angled rear stanchion connecting topStrut end (y=H, z=topDepth) to backBar (y=0.038, z=D)
+    const dropStrut = new THREE.Mesh(diagGeo, stanchionMat);
+    dropStrut.position.set(sx, (H + 0.038) / 2, (topDepth + D) / 2);
+    dropStrut.rotation.x = -Math.atan2(D - topDepth, H - 0.038);
+    dropStrut.castShadow = true;
+    group.add(dropStrut);
+
+    // External European tension pole behind corner
+    const poleH = H + 0.35;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, poleH, 10), stanchionMat);
+    pole.position.set(sx * 1.07, poleH / 2, D + 0.28);
+    pole.castShadow = true;
+    group.add(pole);
+  }
+
+  // Woven square net material
+  const backTex = createGoalNetTexture(maxAnisotropy);
+  backTex.repeat.set(16, 6);
+  const backNetMat = new THREE.MeshStandardMaterial({
+    map: backTex,
+    transparent: true,
+    alphaTest: 0.12,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    roughness: 0.72,
+    metalness: 0.02,
+  });
+
+  const sideTex = backTex.clone();
+  sideTex.repeat.set(4.5, 6);
+  sideTex.needsUpdate = true;
+  const sideNetMat = new THREE.MeshStandardMaterial({
+    map: sideTex,
+    transparent: true,
+    alphaTest: 0.12,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    roughness: 0.72,
+    metalness: 0.02,
+  });
+
+  const topTex = backTex.clone();
+  topTex.repeat.set(16, 3.2);
+  topTex.needsUpdate = true;
+  const topNetMat = new THREE.MeshStandardMaterial({
+    map: topTex,
+    transparent: true,
+    alphaTest: 0.12,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    roughness: 0.72,
+    metalness: 0.02,
+  });
+
+  // Back net panel sloped smoothly from (y=H, z=topDepth) down to (y=0, z=D)
+  const netGeo = new THREE.PlaneGeometry(W, H, 28, 14);
+  const posAttrInit = netGeo.attributes.position;
+  for (let i = 0; i < posAttrInit.count; i++) {
+    const vy = posAttrInit.getY(i); // -H/2 .. +H/2
+    const uY = (vy + H / 2) / H; // 0 (bottom) .. 1 (top)
+    const zSloped = THREE.MathUtils.lerp(D - 0.03, topDepth, uY);
+    posAttrInit.setZ(i, zSloped);
+  }
+  netGeo.computeVertexNormals();
+  const basePos = Float32Array.from(netGeo.attributes.position.array);
+
+  const backNet = new THREE.Mesh(netGeo, backNetMat);
+  backNet.position.set(0, H / 2, 0);
+  group.add(backNet);
+
+  // Side nets (custom trapezoidal/sloped quads so they hug topStrut & dropStrut cleanly)
+  const buildSideNetGeo = () => {
+    const sg = new THREE.PlaneGeometry(D, H, 10, 14);
+    const attr = sg.attributes.position;
+    for (let i = 0; i < attr.count; i++) {
+      const lx = attr.getX(i); // -D/2 .. +D/2
+      const ly = attr.getY(i); // -H/2 .. +H/2
+      const uZ = (lx + D / 2) / D; // 0 (front) .. 1 (back)
+      const uY = (ly + H / 2) / H; // 0 (bottom) .. 1 (top)
+      const maxZAtY = THREE.MathUtils.lerp(D - 0.03, topDepth, uY);
+      attr.setX(i, uZ * maxZAtY);
+      attr.setY(i, ly);
+      attr.setZ(i, 0);
+    }
+    sg.computeVertexNormals();
+    return sg;
+  };
+  const sideGeo = buildSideNetGeo();
+  for (const sx of [-W / 2, W / 2]) {
+    const sideNet = new THREE.Mesh(sideGeo, sideNetMat);
+    sideNet.rotation.y = -Math.PI / 2;
+    sideNet.position.set(sx, H / 2, 0);
+    group.add(sideNet);
+  }
+
+  // Top roof net spanning crossbar (z=0) to topDepth (z=topDepth)
+  const topNetGeo = new THREE.PlaneGeometry(W, topDepth, 28, 8);
+  const topBasePos = Float32Array.from(topNetGeo.attributes.position.array);
+  const topNet = new THREE.Mesh(topNetGeo, topNetMat);
+  topNet.rotation.x = Math.PI / 2;
+  topNet.position.set(0, H, topDepth / 2);
+  group.add(topNet);
+
+  const updateNet = (impact: number, localHit: [number, number, number] = [0, H * 0.55, D]) => {
+    const posAttr = netGeo.attributes.position;
+    const topAttr = topNetGeo.attributes.position;
+    if (impact <= 0.001) {
+      for (let i = 0; i < posAttr.count; i++) {
+        posAttr.setZ(i, basePos[i * 3 + 2]);
+      }
+      for (let i = 0; i < topAttr.count; i++) {
+        topAttr.setZ(i, topBasePos[i * 3 + 2]);
+      }
+      posAttr.needsUpdate = true;
+      topAttr.needsUpdate = true;
+      return;
+    }
+
+    const ripple = Math.sin(impact * Math.PI * 3.5) * (1 - impact * 0.65) * 0.48;
+    for (let i = 0; i < posAttr.count; i++) {
+      const vx = basePos[i * 3];
+      const vy = basePos[i * 3 + 1] + H / 2;
+      // Pin top & bottom edge vertices lightly so net stays anchored to bars
+      const edgePin = Math.min(1, vy / 0.35) * Math.min(1, (H - vy) / 0.25);
+      const dist2 = Math.pow(vx - localHit[0], 2) + Math.pow(vy - localHit[1], 2);
+      const pocket = Math.exp(-dist2 / 1.35) * Math.sin(THREE.MathUtils.clamp(impact, 0, 1) * Math.PI) * 0.52;
+      const wave = Math.exp(-dist2 / 5.5) * ripple * 0.45;
+      posAttr.setZ(i, basePos[i * 3 + 2] + (pocket + wave) * (0.25 + 0.75 * edgePin));
+    }
+    posAttr.needsUpdate = true;
+
+    // Subtle sympathetic shudder in top net
+    const topShake = Math.sin(impact * Math.PI * 4) * (1 - impact) * 0.06;
+    for (let i = 0; i < topAttr.count; i++) {
+      const tx = topBasePos[i * 3];
+      const ty = topBasePos[i * 3 + 1]; // z along roof
+      const pin = 1 - Math.abs(ty / (topDepth / 2));
+      const d2 = Math.pow(tx - localHit[0], 2);
+      topAttr.setZ(i, topBasePos[i * 3 + 2] - Math.exp(-d2 / 4) * topShake * Math.max(0, pin));
+    }
+    topAttr.needsUpdate = true;
+  };
+
+  return { group, updateNet };
+}
+
+export function disposeObject3D(obj: THREE.Object3D) {
+  obj.traverse((child) => {
+    const mesh = child as THREE.Mesh;
+    if (mesh.isMesh) {
+      mesh.geometry?.dispose();
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const m of mats) {
+        if (!m) continue;
+        const std = m as THREE.MeshStandardMaterial;
+        std.map?.dispose();
+        std.dispose();
+      }
+    }
+  });
+}
+
+
+==================== FILE: src/engine3d/animations3d.ts ====================
+import * as THREE from 'three';
+import { getAnimationMeta } from '../engine/catalog';
+import { AnimationId } from '../engine/types';
+import { Evaluated3DFrame, Pose3D } from './types3d';
+
+type Tuple3 = [number, number, number];
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function easeIO(t: number): number {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+
+function easeOut(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function easeIn(t: number): number {
+  return t * t * t;
+}
+
+function lerp3(a: Tuple3, b: Tuple3, t: number): Tuple3 {
+  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+}
+
+export function basePose3D(o?: Partial<Pose3D>): Pose3D {
+  return {
+    rootPos: [0, 0.965, 0],
+    rootRot: [0, 0, 0],
+    spine: [0.06, 0, 0],
+    chest: [0.04, 0, 0],
+    neck: [-0.04, 0, 0],
+    head: [0, 0, 0],
+    hipL: [-0.06, 0, 0.04],
+    kneeL: [0.12, 0, 0],
+    ankleL: [-0.04, 0, 0],
+    hipR: [0.06, 0, -0.04],
+    kneeR: [0.12, 0, 0],
+    ankleR: [-0.04, 0, 0],
+    shoulderL: [0.08, 0, 0.14],
+    elbowL: [-0.45, 0, 0],
+    wristL: [0, 0, 0],
+    shoulderR: [-0.08, 0, -0.14],
+    elbowR: [-0.45, 0, 0],
+    wristR: [0, 0, 0],
+    showGloves: false,
+    ...o,
+  };
+}
+
+function lerpPose3D(a: Pose3D, b: Pose3D, t: number): Pose3D {
+  return {
+    rootPos: lerp3(a.rootPos, b.rootPos, t),
+    rootRot: lerp3(a.rootRot, b.rootRot, t),
+    spine: lerp3(a.spine, b.spine, t),
+    chest: lerp3(a.chest, b.chest, t),
+    neck: lerp3(a.neck, b.neck, t),
+    head: lerp3(a.head, b.head, t),
+    hipL: lerp3(a.hipL, b.hipL, t),
+    kneeL: lerp3(a.kneeL, b.kneeL, t),
+    ankleL: lerp3(a.ankleL, b.ankleL, t),
+    hipR: lerp3(a.hipR, b.hipR, t),
+    kneeR: lerp3(a.kneeR, b.kneeR, t),
+    ankleR: lerp3(a.ankleR, b.ankleR, t),
+    shoulderL: lerp3(a.shoulderL, b.shoulderL, t),
+    elbowL: lerp3(a.elbowL, b.elbowL, t),
+    wristL: lerp3(a.wristL, b.wristL, t),
+    shoulderR: lerp3(a.shoulderR, b.shoulderR, t),
+    elbowR: lerp3(a.elbowR, b.elbowR, t),
+    wristR: lerp3(a.wristR, b.wristR, t),
+    showGloves: b.showGloves ?? a.showGloves,
+  };
+}
+
+interface Keyframe3D {
+  t: number;
+  pose: Pose3D;
+  ease?: 'linear' | 'inOut' | 'out' | 'in';
+  phase?: string;
+}
+
+function sampleKeyframes3D(frames: Keyframe3D[], t: number): { pose: Pose3D; phase: string } {
+  if (t <= frames[0].t) return { pose: frames[0].pose, phase: frames[0].phase ?? '' };
+  for (let i = 0; i < frames.length - 1; i++) {
+    const a = frames[i];
+    const b = frames[i + 1];
+    if (t >= a.t && t <= b.t) {
+      const span = Math.max(0.0001, b.t - a.t);
+      let u = (t - a.t) / span;
+      if (b.ease === 'out') u = easeOut(u);
+      else if (b.ease === 'in') u = easeIn(u);
+      else if (b.ease !== 'linear') u = easeIO(u);
+      return { pose: lerpPose3D(a.pose, b.pose, u), phase: a.phase ?? '' };
+    }
+  }
+  return { pose: frames[frames.length - 1].pose, phase: frames[frames.length - 1].phase ?? '' };
+}
+
+// Parametric 3D grounded running cycle
+function evalRunCycle3D(
+  phase: number,
+  opts: {
+    stride: number;
+    kneeLift: number;
+    backKick: number;
+    armSwing: number;
+    lean: number;
+    bounce: number;
+    baseY: number;
+    headScan?: number;
+  }
+): Pose3D {
+  const s = Math.sin(phase);
+  const c = Math.cos(phase);
+  const s2 = Math.sin(phase + Math.PI);
+  const c2 = Math.cos(phase + Math.PI);
+
+  // Remember right-hand X rule: negative hip.x swings leg FORWARD (+Z), positive swings BACKWARD (-Z)
+  const hipLX = -s * opts.stride - 0.12;
+  const hipRX = -s2 * opts.stride - 0.12;
+  const kneeLX = clamp(Math.max(0, c) * opts.kneeLift + Math.max(0, -s) * opts.backKick + 0.15, 0.12, 1.85);
+  const kneeRX = clamp(Math.max(0, c2) * opts.kneeLift + Math.max(0, -s2) * opts.backKick + 0.15, 0.12, 1.85);
+
+  const shLX = -s2 * opts.armSwing;
+  const shRX = -s * opts.armSwing;
+  const elLX = -clamp(0.95 + s2 * 0.48, 0.45, 1.78);
+  const elRX = -clamp(0.95 + s * 0.48, 0.45, 1.78);
+
+  const bounceY = Math.cos(phase * 2) * opts.bounce;
+
+  return basePose3D({
+    rootPos: [0, opts.baseY + bounceY, 0],
+    rootRot: [opts.lean * 0.3, s * 0.08, 0],
+    spine: [opts.lean * 0.45, -s * 0.16, 0],
+    chest: [opts.lean * 0.25, -s * 0.2, 0],
+    neck: [-opts.lean * 0.5, opts.headScan ?? 0, 0],
+    head: [-opts.lean * 0.2, (optionsHead(opts.headScan) + s * 0.08), 0],
+    hipL: [hipLX, 0, 0.04],
+    kneeL: [kneeLX, 0, 0],
+    ankleL: [clamp(s * 0.25 - kneeLX * 0.2, -0.45, 0.45), 0, 0],
+    hipR: [hipRX, 0, -0.04],
+    kneeR: [kneeRX, 0, 0],
+    ankleR: [clamp(s2 * 0.25 - kneeRX * 0.2, -0.45, 0.45), 0, 0],
+    shoulderL: [shLX, 0, 0.16],
+    elbowL: [elLX, 0, -0.08],
+    shoulderR: [shRX, 0, -0.16],
+    elbowR: [elRX, 0, 0.08],
+  });
+}
+
+function optionsHead(v?: number) {
+  return v ?? 0;
+}
+
+const NO_BALL_3D = { visible: false, pos: [0, 0.112, 0] as Tuple3, rot: [0, 0, 0] as Tuple3 };
+const NO_GOAL_3D = { visible: false, pos: [0, 0, 3.8] as Tuple3, rotY: Math.PI };
+
+export function evaluate3DAnimation(id: AnimationId, rawT: number): Evaluated3DFrame {
+  const t = ((rawT % 1) + 1) % 1;
+
+  switch (id) {
+    // =========================================================================
+    // GOALKEEPER 3D
+    // =========================================================================
+    case 'gk_ready': {
+      const p = t * Math.PI * 2;
+      const bounce = Math.abs(Math.sin(p)) * 0.045;
+      const swayX = Math.sin(p * 0.5) * 0.28;
+      return {
+        pose: basePose3D({
+          rootPos: [swayX, 0.84 - bounce, 0],
+          spine: [0.28, 0, 0],
+          chest: [0.18, Math.sin(p) * 0.06, 0],
+          neck: [-0.28, 0, 0],
+          head: [-0.14, 0, 0],
+          hipL: [-0.52, -0.18, 0.22],
+          kneeL: [0.88, 0, 0],
+          ankleL: [-0.36, 0, 0],
+          hipR: [-0.52, 0.18, -0.22],
+          kneeR: [0.88, 0, 0],
+          ankleR: [-0.36, 0, 0],
+          shoulderL: [-0.72, 0.18, 0.42],
+          elbowL: [-1.05, 0, 0],
+          shoulderR: [-0.72, -0.18, -0.42],
+          elbowR: [-1.05, 0, 0],
+          showGloves: true,
+        }),
+        ball: { visible: true, pos: [Math.sin(p) * 0.4, 0.92 + Math.cos(p) * 0.1, 2.2], rot: [p * 2, p, 0] },
+        goal: { visible: true, pos: [0, 0, -0.95], rotY: Math.PI },
+        phaseLabel: 'وقفة الاستعداد والارتكاز المتوازن',
+        events: [{ t: 0.5, type: 'footstep', intensity: 0.25, pos: [swayX, 0, 0] }],
+      };
+    }
+
+    case 'gk_dive_high': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'وقفة استعداد',
+          pose: basePose3D({
+            rootPos: [0.45, 0.85, 0],
+            spine: [0.26, 0, 0],
+            neck: [-0.25, 0, 0],
+            hipL: [-0.45, 0, 0.18],
+            kneeL: [0.8, 0, 0],
+            hipR: [-0.45, 0, -0.18],
+            kneeR: [0.8, 0, 0],
+            shoulderL: [-0.65, 0, 0.35],
+            elbowL: [-0.95, 0, 0],
+            shoulderR: [-0.65, 0, -0.35],
+            elbowR: [-0.95, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 0.16,
+          phase: 'انضغاط وتحميل القفز',
+          pose: basePose3D({
+            rootPos: [0.25, 0.68, 0],
+            rootRot: [0, 0, 0.22],
+            spine: [0.22, -0.18, 0],
+            neck: [-0.24, 0.2, 0],
+            hipL: [-0.65, 0, 0.2],
+            kneeL: [1.18, 0, 0],
+            hipR: [-0.72, 0, -0.25],
+            kneeR: [1.22, 0, 0],
+            shoulderL: [-0.5, 0, 0.4],
+            elbowL: [-0.85, 0, 0],
+            shoulderR: [-0.85, 0, -0.45],
+            elbowR: [-0.7, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 0.46,
+          ease: 'out',
+          phase: 'طيران وامتداد كامل للزاوية العليا!',
+          pose: basePose3D({
+            rootPos: [-0.92, 1.48, 0.18],
+            rootRot: [0.1, -0.18, 1.38],
+            spine: [0.06, 0, 0.08],
+            chest: [0.05, 0, 0.05],
+            neck: [-0.15, 0, -0.35],
+            head: [-0.15, 0, -0.25],
+            hipL: [0.15, 0, 0.08],
+            kneeL: [0.35, 0, 0],
+            hipR: [-0.12, 0, -0.08],
+            kneeR: [0.22, 0, 0],
+            shoulderL: [-2.85, 0, 0.25],
+            elbowL: [-0.12, 0, 0],
+            shoulderR: [-2.98, 0, -0.12],
+            elbowR: [-0.08, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 0.76,
+          ease: 'in',
+          phase: 'هبوط جانبي آمن على العشب',
+          pose: basePose3D({
+            rootPos: [-1.45, 0.26, 0.24],
+            rootRot: [0.12, -0.15, 1.5],
+            spine: [0.08, 0, 0],
+            neck: [-0.15, 0, -0.35],
+            hipL: [-0.25, 0, 0.12],
+            kneeL: [0.58, 0, 0],
+            hipR: [0.12, 0, -0.1],
+            kneeR: [0.32, 0, 0],
+            shoulderL: [-2.1, 0, 0.22],
+            elbowL: [-0.45, 0, 0],
+            shoulderR: [-2.45, 0, -0.22],
+            elbowR: [-0.35, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 1,
+          phase: 'عودة للوقوف',
+          pose: basePose3D({
+            rootPos: [0.45, 0.85, 0],
+            spine: [0.26, 0, 0],
+            neck: [-0.25, 0, 0],
+            hipL: [-0.45, 0, 0.18],
+            kneeL: [0.8, 0, 0],
+            hipR: [-0.45, 0, -0.18],
+            kneeR: [0.8, 0, 0],
+            shoulderL: [-0.65, 0, 0.35],
+            elbowL: [-0.95, 0, 0],
+            shoulderR: [-0.65, 0, -0.35],
+            elbowR: [-0.95, 0, 0],
+            showGloves: true,
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      let bx: number;
+      let by: number;
+      let bz: number;
+      if (t < 0.46) {
+        const k = t / 0.46;
+        bx = lerp(-0.3, -1.92, k);
+        by = lerp(0.45, 1.92, Math.pow(k, 0.72));
+        bz = lerp(5.4, 0.22, k);
+      } else {
+        const k = (t - 0.46) / 0.54;
+        bx = lerp(-1.92, -3.6, easeOut(k));
+        by = 1.92 + Math.sin(k * Math.PI * 0.65) * 0.6 - k * 1.1;
+        bz = lerp(0.22, 3.1, k);
+      }
+      return {
+        pose,
+        ball: { visible: true, pos: [bx, by, bz], rot: [t * 28, t * 14, t * 18], trail: t > 0.1 && t < 0.85, power: 0.9 },
+        goal: { visible: true, pos: [0, 0, -0.95], rotY: Math.PI },
+        phaseLabel: phase,
+        events: [
+          { t: 0.46, type: 'save', intensity: 1, pos: [-1.92, 1.92, 0.22] },
+          { t: 0.76, type: 'tackle', intensity: 0.6, pos: [-1.45, 0, 0.24] },
+        ],
+      };
+    }
+
+    case 'gk_dive_low': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'وقفة منخفضة',
+          pose: basePose3D({
+            rootPos: [0.4, 0.84, 0],
+            spine: [0.3, 0, 0],
+            hipL: [-0.48, 0, 0.2],
+            kneeL: [0.84, 0, 0],
+            hipR: [-0.48, 0, -0.2],
+            kneeR: [0.84, 0, 0],
+            shoulderL: [-0.62, 0, 0.35],
+            elbowL: [-0.95, 0, 0],
+            shoulderR: [-0.62, 0, -0.35],
+            elbowR: [-0.95, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 0.44,
+          ease: 'out',
+          phase: 'انقضاض أرضي زاحف',
+          pose: basePose3D({
+            rootPos: [-0.95, 0.24, 0.22],
+            rootRot: [0.1, -0.1, 1.52],
+            spine: [0.08, 0, 0],
+            neck: [-0.15, 0, -0.32],
+            hipL: [-0.28, 0, 0.1],
+            kneeL: [0.48, 0, 0],
+            hipR: [0.15, 0, -0.05],
+            kneeR: [0.22, 0, 0],
+            shoulderL: [-2.8, 0, 0.15],
+            elbowL: [-0.15, 0, 0],
+            shoulderR: [-2.92, 0, -0.15],
+            elbowR: [-0.15, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 0.74,
+          phase: 'تثبيت الكرة بالقفازين',
+          pose: basePose3D({
+            rootPos: [-1.15, 0.22, 0.25],
+            rootRot: [0.15, -0.1, 1.53],
+            spine: [0.12, 0, 0],
+            hipL: [-0.45, 0, 0.12],
+            kneeL: [0.75, 0, 0],
+            hipR: [0.15, 0, -0.06],
+            kneeR: [0.35, 0, 0],
+            shoulderL: [-2.2, 0, 0.2],
+            elbowL: [-0.78, 0, 0],
+            shoulderR: [-2.35, 0, -0.2],
+            elbowR: [-0.78, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 1,
+          phase: 'استعداد',
+          pose: basePose3D({
+            rootPos: [0.4, 0.84, 0],
+            spine: [0.3, 0, 0],
+            hipL: [-0.48, 0, 0.2],
+            kneeL: [0.84, 0, 0],
+            hipR: [-0.48, 0, -0.2],
+            kneeR: [0.84, 0, 0],
+            shoulderL: [-0.62, 0, 0.35],
+            elbowL: [-0.95, 0, 0],
+            shoulderR: [-0.62, 0, -0.35],
+            elbowR: [-0.95, 0, 0],
+            showGloves: true,
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      const bx = t < 0.44 ? lerp(-0.1, -1.82, t / 0.44) : lerp(-1.82, -1.88, clamp((t - 0.44) / 0.3, 0, 1));
+      const bz = t < 0.44 ? lerp(5.2, 0.38, t / 0.44) : 0.38;
+      return {
+        pose,
+        ball: { visible: true, pos: [bx, 0.14, bz], rot: [-t * 24, 0, t * 14], trail: t < 0.44 },
+        goal: { visible: true, pos: [0, 0, -0.95], rotY: Math.PI },
+        phaseLabel: phase,
+        events: [{ t: 0.44, type: 'catch', intensity: 0.9, pos: [-1.82, 0.14, 0.38] }],
+      };
+    }
+
+    case 'gk_catch_high': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'تتبع العرضية',
+          pose: basePose3D({
+            rootPos: [0, 0.9, -0.35],
+            spine: [0.1, 0, 0],
+            neck: [-0.35, 0, 0],
+            hipL: [-0.35, 0, 0.12],
+            kneeL: [0.6, 0, 0],
+            hipR: [-0.3, 0, -0.12],
+            kneeR: [0.55, 0, 0],
+            shoulderL: [-0.7, 0, 0.25],
+            elbowL: [-0.9, 0, 0],
+            shoulderR: [-0.7, 0, -0.25],
+            elbowR: [-0.9, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 0.45,
+          ease: 'out',
+          phase: 'ارتقاء وإمساك الكرة في أعلى نقطة',
+          pose: basePose3D({
+            rootPos: [0, 1.56, 0.22],
+            spine: [-0.08, 0, 0],
+            neck: [-0.3, 0, 0],
+            hipL: [-1.32, 0, 0.08], // protective raised knee
+            kneeL: [1.55, 0, 0],
+            hipR: [0.15, 0, -0.06],
+            kneeR: [0.22, 0, 0],
+            shoulderL: [-2.85, -0.15, 0.15],
+            elbowL: [-0.25, 0, 0],
+            shoulderR: [-2.85, 0.15, -0.15],
+            elbowR: [-0.25, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 0.76,
+          ease: 'in',
+          phase: 'هبوط وضم الكرة للصدر',
+          pose: basePose3D({
+            rootPos: [0, 0.9, 0.3],
+            spine: [0.18, 0, 0],
+            hipL: [-0.38, 0, 0.12],
+            kneeL: [0.65, 0, 0],
+            hipR: [-0.32, 0, -0.12],
+            kneeR: [0.65, 0, 0],
+            shoulderL: [-0.88, 0.38, 0.12],
+            elbowL: [-1.45, 0, 0],
+            shoulderR: [-0.88, -0.38, -0.12],
+            elbowR: [-1.45, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 1,
+          phase: 'استعداد',
+          pose: basePose3D({
+            rootPos: [0, 0.9, -0.35],
+            spine: [0.1, 0, 0],
+            neck: [-0.35, 0, 0],
+            hipL: [-0.35, 0, 0.12],
+            kneeL: [0.6, 0, 0],
+            hipR: [-0.3, 0, -0.12],
+            kneeR: [0.55, 0, 0],
+            shoulderL: [-0.7, 0, 0.25],
+            elbowL: [-0.9, 0, 0],
+            shoulderR: [-0.7, 0, -0.25],
+            elbowR: [-0.9, 0, 0],
+            showGloves: true,
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      let bx = 0;
+      let by = 2.48;
+      let bz = 0.45;
+      if (t < 0.45) {
+        const k = t / 0.45;
+        bx = lerp(3.4, 0, k);
+        by = lerp(2.8, 2.46, k) + Math.sin(k * Math.PI) * 0.4;
+        bz = lerp(1.9, 0.42, k);
+      } else if (t < 0.76) {
+        const k = (t - 0.45) / 0.31;
+        by = lerp(2.46, 1.3, easeIn(k));
+        bz = lerp(0.42, 0.56, k);
+      } else {
+        by = 1.3;
+        bz = 0.56;
+      }
+      return {
+        pose,
+        ball: { visible: true, pos: [bx, by, bz], rot: [t * 8, t * 5, 0], trail: t < 0.45 },
+        goal: { visible: true, pos: [0, 0, -0.95], rotY: Math.PI },
+        phaseLabel: phase,
+        events: [{ t: 0.45, type: 'catch', intensity: 0.85, pos: [0, 2.46, 0.42] }],
+      };
+    }
+
+    case 'gk_parry_reflex': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'تركيز قريب',
+          pose: basePose3D({
+            rootPos: [0, 0.85, 0],
+            spine: [0.28, 0, 0],
+            hipL: [-0.46, 0, 0.16],
+            kneeL: [0.8, 0, 0],
+            hipR: [-0.46, 0, -0.16],
+            kneeR: [0.8, 0, 0],
+            shoulderL: [-0.68, 0, 0.38],
+            elbowL: [-0.95, 0, 0],
+            shoulderR: [-0.68, 0, -0.38],
+            elbowR: [-0.95, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 0.25,
+          ease: 'out',
+          phase: 'صد بيد واحدة فوق العارضة!',
+          pose: basePose3D({
+            rootPos: [-0.15, 1.18, 0],
+            rootRot: [0, 0, 0.28],
+            spine: [-0.12, -0.2, 0],
+            neck: [-0.25, 0, 0],
+            hipL: [-0.3, 0, 0.15],
+            kneeL: [0.55, 0, 0],
+            hipR: [-0.45, 0, -0.18],
+            kneeR: [0.68, 0, 0],
+            shoulderL: [-0.85, 0, 0.45],
+            elbowL: [-0.65, 0, 0],
+            shoulderR: [-2.98, 0, -0.22],
+            elbowR: [-0.1, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 0.62,
+          phase: 'هبوط وتوازن',
+          pose: basePose3D({
+            rootPos: [-0.1, 0.88, 0],
+            spine: [0.18, 0, 0],
+            hipL: [-0.42, 0, 0.15],
+            kneeL: [0.72, 0, 0],
+            hipR: [-0.42, 0, -0.15],
+            kneeR: [0.72, 0, 0],
+            shoulderL: [-0.6, 0, 0.3],
+            elbowL: [-0.9, 0, 0],
+            shoulderR: [-2.1, 0, -0.28],
+            elbowR: [-0.45, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 1,
+          phase: 'استعداد',
+          pose: basePose3D({
+            rootPos: [0, 0.85, 0],
+            spine: [0.28, 0, 0],
+            hipL: [-0.46, 0, 0.16],
+            kneeL: [0.8, 0, 0],
+            hipR: [-0.46, 0, -0.16],
+            kneeR: [0.8, 0, 0],
+            shoulderL: [-0.68, 0, 0.38],
+            elbowL: [-0.95, 0, 0],
+            shoulderR: [-0.68, 0, -0.38],
+            elbowR: [-0.95, 0, 0],
+            showGloves: true,
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      const bx = t < 0.25 ? lerp(0.4, -0.58, t / 0.25) : lerp(-0.58, -1.25, (t - 0.25) / 0.75);
+      const by = t < 0.25 ? lerp(1.15, 2.02, t / 0.25) : lerp(2.02, 3.25, easeOut((t - 0.25) / 0.75));
+      const bz = t < 0.25 ? lerp(4.6, 0.15, t / 0.25) : lerp(0.15, -2.5, (t - 0.25) / 0.75);
+      return {
+        pose,
+        ball: { visible: true, pos: [bx, by, bz], rot: [t * 32, 0, t * 20], trail: true, power: 0.95 },
+        goal: { visible: true, pos: [0, 0, -0.95], rotY: Math.PI },
+        phaseLabel: phase,
+        events: [{ t: 0.25, type: 'save', intensity: 1, pos: [-0.58, 2.02, 0.15] }],
+      };
+    }
+
+    case 'gk_1v1_spread': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'اندفاع للأمام',
+          pose: basePose3D({
+            rootPos: [0, 0.92, -0.45],
+            spine: [0.22, 0, 0],
+            hipL: [-0.45, 0, 0.12],
+            kneeL: [0.68, 0, 0],
+            hipR: [0.35, 0, -0.12],
+            kneeR: [0.45, 0, 0],
+            shoulderL: [-0.55, 0, 0.3],
+            elbowL: [-0.85, 0, 0],
+            shoulderR: [0.35, 0, -0.3],
+            elbowR: [-0.85, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 0.35,
+          ease: 'out',
+          phase: 'فتح الجسم على شكل نجمة وإغلاق الزاوية',
+          pose: basePose3D({
+            rootPos: [0, 0.62, 0.35],
+            spine: [0.16, 0, 0],
+            hipL: [-0.35, 0.25, 0.92],
+            kneeL: [0.42, 0, 0],
+            hipR: [-0.55, -0.25, -0.85],
+            kneeR: [0.85, 0, 0],
+            shoulderL: [-0.25, 0, 1.65],
+            elbowL: [-0.15, 0, 0],
+            shoulderR: [-0.25, 0, -1.65],
+            elbowR: [-0.15, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 0.68,
+          phase: 'صد الكرة وثبات',
+          pose: basePose3D({
+            rootPos: [0, 0.6, 0.35],
+            spine: [0.06, 0, 0],
+            hipL: [-0.32, 0.25, 0.98],
+            kneeL: [0.45, 0, 0],
+            hipR: [-0.5, -0.25, -0.92],
+            kneeR: [0.9, 0, 0],
+            shoulderL: [-0.3, 0, 1.78],
+            elbowL: [-0.18, 0, 0],
+            shoulderR: [-0.3, 0, -1.78],
+            elbowR: [-0.18, 0, 0],
+            showGloves: true,
+          }),
+        },
+        {
+          t: 1,
+          phase: 'عودة',
+          pose: basePose3D({
+            rootPos: [0, 0.92, -0.45],
+            spine: [0.22, 0, 0],
+            hipL: [-0.45, 0, 0.12],
+            kneeL: [0.68, 0, 0],
+            hipR: [0.35, 0, -0.12],
+            kneeR: [0.45, 0, 0],
+            showGloves: true,
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      const bz = t < 0.42 ? lerp(4.8, 0.62, t / 0.42) : lerp(0.62, 3.8, (t - 0.42) / 0.58);
+      const bx = t < 0.42 ? 0.12 : lerp(0.12, 1.9, (t - 0.42) / 0.58);
+      const by = t < 0.42 ? 0.24 : 0.24 + Math.sin(((t - 0.42) / 0.58) * Math.PI) * 0.85;
+      return {
+        pose,
+        ball: { visible: true, pos: [bx, by, bz], rot: [t * 20, t * 10, 0], trail: true, power: 0.8 },
+        goal: { visible: true, pos: [0, 0, -0.95], rotY: Math.PI },
+        phaseLabel: phase,
+        events: [{ t: 0.42, type: 'save', intensity: 1, pos: [0.12, 0.24, 0.62] }],
+      };
+    }
+
+    case 'gk_kick_goal':
+      return buildKick3D(t, 'power', true, 'ركلة مرمى طويلة');
+
+    // =========================================================================
+    // DEFENDER 3D
+    // =========================================================================
+    case 'df_jockey': {
+      const p = t * Math.PI * 2;
+      const sx = Math.sin(p) * 0.42;
+      const step = Math.sin(p * 2);
+      return {
+        pose: basePose3D({
+          rootPos: [sx, 0.86 - Math.abs(step) * 0.03, 0],
+          rootRot: [0, Math.sin(p) * 0.28, 0],
+          spine: [0.26, -Math.sin(p) * 0.18, 0],
+          neck: [-0.25, Math.sin(p) * 0.12, 0],
+          hipL: [-0.45 + step * 0.24, 0, 0.15],
+          kneeL: [0.76, 0, 0],
+          hipR: [-0.45 - step * 0.24, 0, -0.15],
+          kneeR: [0.76, 0, 0],
+          shoulderL: [-0.55, 0, 0.48],
+          elbowL: [-0.75, 0, 0],
+          shoulderR: [-0.55, 0, -0.48],
+          elbowR: [-0.75, 0, 0],
+        }),
+        ball: { visible: true, pos: [sx * 0.7, 0.112, 1.55], rot: [0, p, p] },
+        goal: NO_GOAL_3D,
+        phaseLabel: 'تغطية دفاعية منخفضة ومراقبة حامل الكرة',
+        events: [
+          { t: 0.25, type: 'footstep', intensity: 0.3, pos: [sx, 0, 0] },
+          { t: 0.75, type: 'footstep', intensity: 0.3, pos: [sx, 0, 0] },
+        ],
+      };
+    }
+
+    case 'df_slide_tackle': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'مطاردة الخصم',
+          pose: basePose3D({
+            rootPos: [0, 0.94, -1.25],
+            rootRot: [0.18, 0, 0],
+            spine: [0.24, 0, 0],
+            hipL: [-0.75, 0, 0.05],
+            kneeL: [0.6, 0, 0],
+            hipR: [0.68, 0, -0.05],
+            kneeR: [0.85, 0, 0],
+            shoulderL: [0.65, 0, 0.16],
+            elbowL: [-1.05, 0, 0],
+            shoulderR: [-0.65, 0, -0.16],
+            elbowR: [-1.05, 0, 0],
+          }),
+        },
+        {
+          t: 0.42,
+          ease: 'out',
+          phase: 'انزلاق جانبي وقطع الكرة!',
+          pose: basePose3D({
+            rootPos: [0.12, 0.22, 0.42],
+            rootRot: [-0.95, 0.25, -0.35],
+            spine: [0.2, 0.22, 0],
+            neck: [0.42, -0.2, 0],
+            hipL: [-0.52, 0.18, 0.22],
+            kneeL: [1.55, 0, 0], // tucked trailing leg
+            hipR: [-1.42, -0.05, -0.06], // fully extended sweeping leg!
+            kneeR: [0.06, 0, 0],
+            ankleR: [0.35, 0, 0],
+            shoulderL: [0.4, 0, 0.45],
+            elbowL: [-0.45, 0, 0],
+            shoulderR: [-1.2, 0, -0.55],
+            elbowR: [-0.4, 0, 0],
+          }),
+        },
+        {
+          t: 0.72,
+          phase: 'مواصلة الانزلاق على العشب',
+          pose: basePose3D({
+            rootPos: [0.15, 0.2, 0.95],
+            rootRot: [-0.85, 0.22, -0.3],
+            spine: [0.28, 0.18, 0],
+            neck: [0.38, -0.18, 0],
+            hipL: [-0.55, 0.15, 0.2],
+            kneeL: [1.48, 0, 0],
+            hipR: [-1.35, -0.05, -0.06],
+            kneeR: [0.1, 0, 0],
+            shoulderL: [0.25, 0, 0.42],
+            elbowL: [-0.55, 0, 0],
+            shoulderR: [-1.0, 0, -0.48],
+            elbowR: [-0.5, 0, 0],
+          }),
+        },
+        {
+          t: 1,
+          phase: 'النهوض والاستعداد',
+          pose: basePose3D({
+            rootPos: [0, 0.94, -1.25],
+            rootRot: [0.18, 0, 0],
+            spine: [0.24, 0, 0],
+            hipL: [-0.75, 0, 0.05],
+            kneeL: [0.6, 0, 0],
+            hipR: [0.68, 0, -0.05],
+            kneeR: [0.85, 0, 0],
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      const bz = t < 0.42 ? lerp(2.1, 1.38, t / 0.42) : lerp(1.38, 5.2, easeOut((t - 0.42) / 0.58));
+      const bx = t < 0.42 ? -0.14 : lerp(-0.14, -1.4, (t - 0.42) / 0.58);
+      const by = t < 0.42 ? 0.112 : 0.112 + Math.sin(clamp((t - 0.42) / 0.42, 0, 1) * Math.PI) * 0.68;
+      return {
+        pose,
+        ball: { visible: true, pos: [bx, by, bz], rot: [t * 24, 0, t * 14], trail: t > 0.42, power: 0.7 },
+        goal: NO_GOAL_3D,
+        phaseLabel: phase,
+        events: [
+          { t: 0.4, type: 'tackle', intensity: 1, pos: [0.1, 0, 0.6] },
+          { t: 0.43, type: 'kick', intensity: 0.7, pos: [bx, by, bz] },
+        ],
+      };
+    }
+
+    case 'df_standing_tackle': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'مواجهة المهاجم',
+          pose: basePose3D({
+            rootPos: [0, 0.9, -0.25],
+            spine: [0.22, 0, 0],
+            hipL: [-0.32, 0, 0.12],
+            kneeL: [0.6, 0, 0],
+            hipR: [-0.32, 0, -0.12],
+            kneeR: [0.6, 0, 0],
+            shoulderL: [-0.4, 0, 0.35],
+            elbowL: [-0.7, 0, 0],
+            shoulderR: [-0.4, 0, -0.35],
+            elbowR: [-0.7, 0, 0],
+          }),
+        },
+        {
+          t: 0.34,
+          ease: 'out',
+          phase: 'تدخل حاسم ببطن القدم',
+          pose: basePose3D({
+            rootPos: [0, 0.84, 0.25],
+            rootRot: [0.12, -0.25, 0],
+            spine: [0.18, 0.25, 0],
+            hipL: [0.55, 0, 0.12],
+            kneeL: [0.55, 0, 0],
+            hipR: [-0.98, 0.22, -0.06],
+            kneeR: [0.1, 0, 0],
+            ankleR: [0, 0.35, 0],
+            shoulderL: [-0.8, 0, 0.42],
+            elbowL: [-0.8, 0, 0],
+            shoulderR: [0.55, 0, -0.42],
+            elbowR: [-0.55, 0, 0],
+          }),
+        },
+        {
+          t: 1,
+          phase: 'توازن واستعادة التمركز',
+          pose: basePose3D({
+            rootPos: [0, 0.9, -0.25],
+            spine: [0.22, 0, 0],
+            hipL: [-0.32, 0, 0.12],
+            kneeL: [0.6, 0, 0],
+            hipR: [-0.32, 0, -0.12],
+            kneeR: [0.6, 0, 0],
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      const bz = t < 0.34 ? lerp(1.5, 0.95, t / 0.34) : lerp(0.95, 4.2, easeOut((t - 0.34) / 0.66));
+      return {
+        pose,
+        ball: { visible: true, pos: [-0.15, 0.112, bz], rot: [t * 18, 0, 0], trail: t > 0.34 },
+        goal: NO_GOAL_3D,
+        phaseLabel: phase,
+        events: [{ t: 0.34, type: 'pass', intensity: 0.8, pos: [-0.15, 0.112, 0.95] }],
+      };
+    }
+
+    case 'df_clearance':
+      return buildKick3D(t, 'clearance', false, 'تشتيت قوي خارج المنطقة');
+
+    case 'df_header_clear':
+      return buildHeader3D(t, 'defensive');
+
+    // =========================================================================
+    // MIDFIELDER 3D
+    // =========================================================================
+    case 'mf_jog': {
+      const p = t * Math.PI * 2;
+      return {
+        pose: evalRunCycle3D(p, {
+          stride: 0.48,
+          kneeLift: 0.72,
+          backKick: 0.56,
+          armSwing: 0.48,
+          lean: 0.14,
+          bounce: 0.04,
+          baseY: 0.94,
+          headScan: Math.sin(p) * 0.22,
+        }),
+        ball: NO_BALL_3D,
+        goal: NO_GOAL_3D,
+        phaseLabel: 'هرولة تكتيكية ومسح مستمر للملعب',
+        events: [
+          { t: 0.25, type: 'footstep', intensity: 0.28, pos: [0, 0, 0] },
+          { t: 0.75, type: 'footstep', intensity: 0.28, pos: [0, 0, 0] },
+        ],
+      };
+    }
+
+    case 'mf_short_pass':
+      return buildPass3D(t, 'short');
+
+    case 'mf_through_ball':
+      return buildPass3D(t, 'through');
+
+    case 'mf_long_switch':
+      return buildPass3D(t, 'long');
+
+    case 'mf_turn_receive': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'فتح الجسد لاستقبال الكرة',
+          pose: basePose3D({
+            rootPos: [0, 0.93, -0.2],
+            rootRot: [0, -0.35, 0],
+            spine: [0.16, 0.2, 0],
+            hipL: [-0.32, 0, 0.1],
+            kneeL: [0.42, 0, 0],
+            hipR: [0.22, 0, -0.1],
+            kneeR: [0.35, 0, 0],
+            shoulderL: [-0.45, 0, 0.35],
+            elbowL: [-0.6, 0, 0],
+            shoulderR: [0.4, 0, -0.35],
+            elbowR: [-0.55, 0, 0],
+          }),
+        },
+        {
+          t: 0.3,
+          phase: 'اللمسة الأولى وامتصاص الكرة',
+          pose: basePose3D({
+            rootPos: [0, 0.9, 0],
+            rootRot: [0, 0.15, 0],
+            spine: [0.22, 0.15, 0],
+            hipL: [0.25, 0, 0.1],
+            kneeL: [0.55, 0, 0],
+            hipR: [-0.62, -0.2, -0.1],
+            kneeR: [0.42, 0, 0],
+            shoulderL: [-0.6, 0, 0.45],
+            elbowL: [-0.75, 0, 0],
+            shoulderR: [0.5, 0, -0.45],
+            elbowR: [-0.75, 0, 0],
+          }),
+        },
+        {
+          t: 0.62,
+          ease: 'inOut',
+          phase: 'الالتفاف السريع لتجاوز الضغط',
+          pose: basePose3D({
+            rootPos: [0, 0.88, 0.25],
+            rootRot: [0.12, 1.35, 0],
+            spine: [0.28, 0.35, 0],
+            hipL: [-0.58, 0, 0.12],
+            kneeL: [0.75, 0, 0],
+            hipR: [0.48, 0, -0.12],
+            kneeR: [0.68, 0, 0],
+            shoulderL: [0.55, 0, 0.4],
+            elbowL: [-0.9, 0, 0],
+            shoulderR: [-0.75, 0, -0.4],
+            elbowR: [-0.9, 0, 0],
+          }),
+        },
+        {
+          t: 1,
+          phase: 'استقرار',
+          pose: basePose3D({
+            rootPos: [0, 0.93, -0.2],
+            rootRot: [0, 0, 0],
+            spine: [0.16, 0.2, 0],
+            hipL: [-0.32, 0, 0.1],
+            kneeL: [0.42, 0, 0],
+            hipR: [0.22, 0, -0.1],
+            kneeR: [0.35, 0, 0],
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      const bz = t < 0.3 ? lerp(2.2, 0.6, t / 0.3) : lerp(0.6, 1.6, (t - 0.3) / 0.7);
+      const bx = t < 0.5 ? 0 : lerp(0, 1.2, (t - 0.5) / 0.5);
+      return {
+        pose,
+        ball: { visible: true, pos: [bx, 0.112, bz], rot: [t * 16, t * 8, 0] },
+        goal: NO_GOAL_3D,
+        phaseLabel: phase,
+        events: [{ t: 0.3, type: 'pass', intensity: 0.45, pos: [0, 0.112, 0.6] }],
+      };
+    }
+
+    // =========================================================================
+    // WINGER 3D
+    // =========================================================================
+    case 'wg_sprint': {
+      const p = t * Math.PI * 2;
+      return {
+        pose: evalRunCycle3D(p, {
+          stride: 0.86,
+          kneeLift: 1.48,
+          backKick: 1.15,
+          armSwing: 1.05,
+          lean: 0.36,
+          bounce: 0.065,
+          baseY: 0.92,
+        }),
+        ball: NO_BALL_3D,
+        goal: NO_GOAL_3D,
+        phaseLabel: 'جري سريع انفجاري مع ميل أمامي وتناوب الذراعين',
+        events: [
+          { t: 0.22, type: 'footstep', intensity: 0.55, pos: [0, 0, 0] },
+          { t: 0.72, type: 'footstep', intensity: 0.55, pos: [0, 0, 0] },
+        ],
+      };
+    }
+
+    case 'wg_dribble': {
+      const p = t * Math.PI * 2;
+      const bz = Math.sin(p - 0.8) * 0.24 + 0.78;
+      return {
+        pose: evalRunCycle3D(p, {
+          stride: 0.72,
+          kneeLift: 1.15,
+          backKick: 0.85,
+          armSwing: 0.82,
+          lean: 0.28,
+          bounce: 0.05,
+          baseY: 0.92,
+          headScan: 0.14,
+        }),
+        ball: { visible: true, pos: [-0.08, 0.112 + Math.abs(Math.cos(p)) * 0.02, bz], rot: [t * 28, 0, 0] },
+        goal: NO_GOAL_3D,
+        phaseLabel: 'مراوغة سريعة مع لمسات متتابعة للكرة',
+        events: [{ t: 0.2, type: 'pass', intensity: 0.25, pos: [-0.08, 0.112, bz] }],
+      };
+    }
+
+    case 'wg_stepover': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'الاقتراب بالكرة',
+          pose: basePose3D({
+            rootPos: [0, 0.9, -0.25],
+            spine: [0.22, 0, 0],
+            hipL: [-0.35, 0, 0.1],
+            kneeL: [0.6, 0, 0],
+            hipR: [-0.35, 0, -0.1],
+            kneeR: [0.6, 0, 0],
+          }),
+        },
+        {
+          t: 0.26,
+          phase: 'تمويه الكتف ولفة القدم اليمنى',
+          pose: basePose3D({
+            rootPos: [-0.14, 0.82, 0],
+            rootRot: [0.1, 0.15, 0.25],
+            spine: [0.35, 0.25, 0.18],
+            hipL: [-0.42, 0, 0.12],
+            kneeL: [0.85, 0, 0],
+            hipR: [-0.95, 0.35, -0.32],
+            kneeR: [0.85, 0, 0],
+            shoulderL: [-0.65, 0, 0.6],
+            elbowL: [-0.8, 0, 0],
+            shoulderR: [0.35, 0, -0.55],
+            elbowR: [-0.95, 0, 0],
+          }),
+        },
+        {
+          t: 0.5,
+          phase: 'لفة القدم اليسرى العكسية',
+          pose: basePose3D({
+            rootPos: [0.14, 0.82, 0.15],
+            rootRot: [0.1, -0.15, -0.25],
+            spine: [0.32, -0.25, -0.18],
+            hipL: [-0.95, -0.35, 0.32],
+            kneeL: [0.85, 0, 0],
+            hipR: [-0.42, 0, -0.12],
+            kneeR: [0.85, 0, 0],
+            shoulderL: [0.35, 0, 0.55],
+            elbowL: [-0.95, 0, 0],
+            shoulderR: [-0.65, 0, -0.6],
+            elbowR: [-0.8, 0, 0],
+          }),
+        },
+        {
+          t: 0.78,
+          ease: 'out',
+          phase: 'انطلاق خاطف في المساحة',
+          pose: basePose3D({
+            rootPos: [-0.15, 0.9, 0.85],
+            rootRot: [0.22, -0.25, 0],
+            spine: [0.32, 0, 0],
+            hipL: [-0.85, 0, 0.08],
+            kneeL: [0.55, 0, 0],
+            hipR: [0.78, 0, -0.08],
+            kneeR: [0.95, 0, 0],
+            shoulderL: [0.85, 0, 0.25],
+            elbowL: [-1.1, 0, 0],
+            shoulderR: [-0.85, 0, -0.25],
+            elbowR: [-1.1, 0, 0],
+          }),
+        },
+        {
+          t: 1,
+          phase: 'عودة',
+          pose: basePose3D({
+            rootPos: [0, 0.9, -0.25],
+            spine: [0.22, 0, 0],
+            hipL: [-0.35, 0, 0.1],
+            kneeL: [0.6, 0, 0],
+            hipR: [-0.35, 0, -0.1],
+            kneeR: [0.6, 0, 0],
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      const bz = t < 0.55 ? 0.75 : lerp(0.75, 2.25, easeOut((t - 0.55) / 0.45));
+      const bx = t < 0.55 ? 0 : lerp(0, -0.55, (t - 0.55) / 0.45);
+      return {
+        pose,
+        ball: { visible: true, pos: [bx, 0.112, bz], rot: [t * 20, 0, 0] },
+        goal: NO_GOAL_3D,
+        phaseLabel: phase,
+        events: [{ t: 0.56, type: 'pass', intensity: 0.5, pos: [0, 0.112, 0.75] }],
+      };
+    }
+
+    case 'wg_cross':
+      return buildPass3D(t, 'cross');
+
+    case 'wg_cut_inside':
+      return buildKick3D(t, 'finesse', false, 'دخول للعمق وتسديدة مقوّسة');
+
+    // =========================================================================
+    // STRIKER 3D
+    // =========================================================================
+    case 'st_power_shot':
+      return buildKick3D(t, 'power', false, 'تسديدة صاروخية بوجه القدم');
+
+    case 'st_finesse_shot':
+      return buildKick3D(t, 'finesse', false, 'تسديدة مقوّسة نحو المقص');
+
+    case 'st_volley': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'ترقب الكرة الهوائية',
+          pose: basePose3D({
+            rootPos: [0, 0.92, -0.35],
+            spine: [0.1, 0, 0],
+            neck: [-0.32, 0, 0],
+            hipL: [-0.32, 0, 0.12],
+            kneeL: [0.55, 0, 0],
+            hipR: [-0.32, 0, -0.12],
+            kneeR: [0.55, 0, 0],
+          }),
+        },
+        {
+          t: 0.28,
+          phase: 'ميل جانبي وسحب الساق',
+          pose: basePose3D({
+            rootPos: [0.08, 0.88, -0.05],
+            rootRot: [-0.18, -0.45, -0.35],
+            spine: [0.05, -0.35, -0.15],
+            hipL: [-0.25, 0, 0.12],
+            kneeL: [0.5, 0, 0],
+            hipR: [0.75, 0, -0.35],
+            kneeR: [1.15, 0, 0],
+            shoulderL: [-0.95, 0, 0.65],
+            elbowL: [-0.45, 0, 0],
+            shoulderR: [0.65, 0, -0.5],
+            elbowR: [-0.85, 0, 0],
+          }),
+        },
+        {
+          t: 0.45,
+          ease: 'out',
+          phase: 'التحام هوائي على الطائر!',
+          pose: basePose3D({
+            rootPos: [0.12, 0.98, 0.12],
+            rootRot: [-0.48, 0.35, -0.62],
+            spine: [0.1, 0.42, 0],
+            neck: [0.22, -0.25, 0],
+            hipL: [0.18, 0, 0.15],
+            kneeL: [0.38, 0, 0],
+            hipR: [-1.42, 0, -0.12],
+            kneeR: [0.08, 0, 0],
+            ankleR: [0.45, 0, 0],
+            shoulderL: [-1.2, 0, 0.95],
+            elbowL: [-0.4, 0, 0],
+            shoulderR: [0.95, 0, -0.45],
+            elbowR: [-0.9, 0, 0],
+          }),
+        },
+        {
+          t: 0.72,
+          phase: 'متابعة في الهواء',
+          pose: basePose3D({
+            rootPos: [0.1, 0.9, 0.3],
+            rootRot: [-0.22, 0.52, -0.25],
+            spine: [0.12, 0.3, 0],
+            hipL: [-0.35, 0, 0.1],
+            kneeL: [0.55, 0, 0],
+            hipR: [-1.65, 0, -0.15],
+            kneeR: [0.45, 0, 0],
+          }),
+        },
+        {
+          t: 1,
+          phase: 'استقرار',
+          pose: basePose3D({
+            rootPos: [0, 0.92, -0.35],
+            spine: [0.1, 0, 0],
+            hipL: [-0.32, 0, 0.12],
+            kneeL: [0.55, 0, 0],
+            hipR: [-0.32, 0, -0.12],
+            kneeR: [0.55, 0, 0],
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      let bx: number;
+      let by: number;
+      let bz: number;
+      if (t < 0.45) {
+        const k = t / 0.45;
+        bx = lerp(1.5, -0.25, k);
+        by = lerp(2.8, 1.08, easeIn(k));
+        bz = lerp(1.2, 0.98, k);
+      } else if (t < 0.85) {
+        const k = (t - 0.45) / 0.4;
+        bx = lerp(-0.25, 1.15, k);
+        by = lerp(1.08, 1.52, k);
+        bz = lerp(0.98, 5.32, k);
+      } else {
+        const k2 = (t - 0.85) / 0.15;
+        bx = 1.15;
+        by = lerp(1.52, 0.45, k2 * k2);
+        bz = lerp(5.32, 4.92, k2);
+      }
+      return {
+        pose,
+        ball: { visible: true, pos: [bx, by, bz], rot: [t * 36, t * 18, 0], trail: t > 0.43 && t < 0.88, power: 1 },
+        goal: {
+          visible: true,
+          pos: [0, 0, 3.8],
+          rotY: 0,
+          impact: t > 0.84 ? (t - 0.84) / 0.16 : 0,
+          impactLocal: [1.15, 1.52, 0],
+        },
+        phaseLabel: phase,
+        events: [
+          { t: 0.45, type: 'kick', intensity: 1, pos: [-0.25, 1.08, 0.98] },
+          { t: 0.85, type: 'net', intensity: 0.9, pos: [1.15, 1.52, 5.32] },
+        ],
+      };
+    }
+
+    case 'st_bicycle': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'ترقب الكرة العالية',
+          pose: basePose3D({
+            rootPos: [0, 0.92, 0],
+            spine: [0.08, 0, 0],
+            neck: [-0.38, 0, 0],
+            hipL: [-0.38, 0, 0.12],
+            kneeL: [0.68, 0, 0],
+            hipR: [-0.38, 0, -0.12],
+            kneeR: [0.68, 0, 0],
+          }),
+        },
+        {
+          t: 0.22,
+          phase: 'قفزة تمهيدية ودفع الساق اليسرى',
+          pose: basePose3D({
+            rootPos: [0, 1.25, 0],
+            rootRot: [-0.65, 0, 0],
+            spine: [-0.22, 0, 0],
+            hipL: [-1.15, 0, 0.1],
+            kneeL: [1.05, 0, 0],
+            hipR: [0.22, 0, -0.1],
+            kneeR: [0.48, 0, 0],
+            shoulderL: [-0.95, 0, 0.45],
+            elbowL: [-0.55, 0, 0],
+            shoulderR: [-0.95, 0, -0.45],
+            elbowR: [-0.55, 0, 0],
+          }),
+        },
+        {
+          t: 0.46,
+          ease: 'out',
+          phase: 'ضربة مقصية خلفية في الهواء!',
+          pose: basePose3D({
+            rootPos: [0, 1.48, -0.1],
+            rootRot: [-2.05, 0, 0.12],
+            spine: [-0.2, 0, 0],
+            neck: [0.25, 0, 0],
+            hipL: [0.18, 0, 0.12],
+            kneeL: [0.55, 0, 0],
+            hipR: [-1.18, 0, -0.06],
+            kneeR: [0.05, 0, 0],
+            ankleR: [0.45, 0, 0],
+            shoulderL: [-1.45, 0, 0.55],
+            elbowL: [-0.35, 0, 0],
+            shoulderR: [-1.45, 0, -0.55],
+            elbowR: [-0.35, 0, 0],
+          }),
+        },
+        {
+          t: 0.74,
+          ease: 'in',
+          phase: 'هبوط على الظهر والذراعين',
+          pose: basePose3D({
+            rootPos: [0, 0.34, 0.15],
+            rootRot: [-1.45, 0, 0],
+            spine: [0.15, 0, 0],
+            neck: [0.45, 0, 0],
+            hipL: [-0.45, 0, 0.12],
+            kneeL: [0.85, 0, 0],
+            hipR: [-0.85, 0, -0.12],
+            kneeR: [0.75, 0, 0],
+            shoulderL: [0.4, 0, 0.65],
+            elbowL: [-0.45, 0, 0],
+            shoulderR: [0.4, 0, -0.65],
+            elbowR: [-0.45, 0, 0],
+          }),
+        },
+        {
+          t: 1,
+          phase: 'وقوف',
+          pose: basePose3D({
+            rootPos: [0, 0.92, 0],
+            spine: [0.08, 0, 0],
+            hipL: [-0.38, 0, 0.12],
+            kneeL: [0.68, 0, 0],
+            hipR: [-0.38, 0, -0.12],
+            kneeR: [0.68, 0, 0],
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      let bz: number;
+      let by: number;
+      if (t < 0.46) {
+        const k = t / 0.46;
+        bz = lerp(-0.35, -0.82, k);
+        by = lerp(3.4, 2.08, easeIn(k));
+      } else if (t < 0.84) {
+        const k = (t - 0.46) / 0.38;
+        bz = lerp(-0.82, -5.22, k);
+        by = lerp(2.08, 1.65, k);
+      } else {
+        const k2 = (t - 0.84) / 0.16;
+        bz = lerp(-5.22, -4.85, k2);
+        by = lerp(1.65, 0.42, k2 * k2);
+      }
+      return {
+        pose,
+        ball: { visible: true, pos: [-0.14, by, bz], rot: [-t * 36, 0, 0], trail: t > 0.44 && t < 0.88, power: 1 },
+        goal: {
+          visible: true,
+          pos: [0, 0, -3.7],
+          rotY: Math.PI,
+          impact: t > 0.83 ? (t - 0.83) / 0.17 : 0,
+          impactLocal: [0.14, 1.65, 0],
+        },
+        phaseLabel: phase,
+        events: [
+          { t: 0.46, type: 'kick', intensity: 1, pos: [-0.14, 2.08, -0.82] },
+          { t: 0.84, type: 'net', intensity: 1, pos: [-0.14, 1.65, -5.22] },
+        ],
+      };
+    }
+
+    case 'st_header_attack':
+      return buildHeader3D(t, 'attacking');
+
+    case 'st_celebration': {
+      const frames: Keyframe3D[] = [
+        {
+          t: 0,
+          phase: 'انطلاق للاحتفال',
+          pose: basePose3D({
+            rootPos: [0, 0.94, -1.4],
+            rootRot: [0.18, 0, 0],
+            spine: [0.22, 0, 0],
+            hipL: [-0.75, 0, 0.08],
+            kneeL: [0.6, 0, 0],
+            hipR: [0.68, 0, -0.08],
+            kneeR: [0.85, 0, 0],
+            shoulderL: [-0.8, 0, 0.6],
+            elbowL: [-0.5, 0, 0],
+            shoulderR: [-0.8, 0, -0.6],
+            elbowR: [-0.5, 0, 0],
+          }),
+        },
+        {
+          t: 0.38,
+          ease: 'out',
+          phase: 'تزحلق حماسي على الركبتين!',
+          pose: basePose3D({
+            rootPos: [0, 0.5, 0.35],
+            rootRot: [-0.26, 0, 0],
+            spine: [-0.15, 0, 0],
+            neck: [-0.18, 0, 0],
+            hipL: [-0.42, 0, 0.14],
+            kneeL: [1.92, 0, 0],
+            hipR: [-0.42, 0, -0.14],
+            kneeR: [1.92, 0, 0],
+            shoulderL: [-0.45, 0, 1.35],
+            elbowL: [-0.25, 0, 0],
+            shoulderR: [-0.45, 0, -1.35],
+            elbowR: [-0.25, 0, 0],
+          }),
+        },
+        {
+          t: 0.78,
+          phase: 'رفع الذراعين احتفالاً بالهدف',
+          pose: basePose3D({
+            rootPos: [0, 0.5, 1.15],
+            rootRot: [-0.32, 0, 0],
+            spine: [-0.2, 0, 0],
+            neck: [-0.28, 0, 0],
+            hipL: [-0.45, 0, 0.14],
+            kneeL: [1.92, 0, 0],
+            hipR: [-0.45, 0, -0.14],
+            kneeR: [1.92, 0, 0],
+            shoulderL: [-2.2, 0, 0.75],
+            elbowL: [-0.35, 0, 0],
+            shoulderR: [-2.2, 0, -0.75],
+            elbowR: [-0.35, 0, 0],
+          }),
+        },
+        {
+          t: 1,
+          phase: 'عودة',
+          pose: basePose3D({
+            rootPos: [0, 0.94, -1.4],
+            rootRot: [0.18, 0, 0],
+            spine: [0.22, 0, 0],
+            hipL: [-0.75, 0, 0.08],
+            kneeL: [0.6, 0, 0],
+            hipR: [0.68, 0, -0.08],
+            kneeR: [0.85, 0, 0],
+          }),
+        },
+      ];
+      const { pose, phase } = sampleKeyframes3D(frames, t);
+      return {
+        pose,
+        ball: NO_BALL_3D,
+        goal: NO_GOAL_3D,
+        phaseLabel: phase,
+        events: [{ t: 0.36, type: 'tackle', intensity: 0.9, pos: [0, 0, 0.35] }],
+      };
+    }
+
+    default:
+      return evalRunCycle3DFallback(t);
+  }
+}
+
+function evalRunCycle3DFallback(t: number): Evaluated3DFrame {
+  return {
+    pose: evalRunCycle3D(t * Math.PI * 2, {
+      stride: 0.8,
+      kneeLift: 1.3,
+      backKick: 1.0,
+      armSwing: 0.9,
+      lean: 0.3,
+      bounce: 0.055,
+      baseY: 0.93,
+    }),
+    ball: NO_BALL_3D,
+    goal: NO_GOAL_3D,
+    phaseLabel: 'جري سريع',
+    events: [],
+  };
+}
+
+function buildKick3D(
+  t: number,
+  style: 'power' | 'finesse' | 'clearance',
+  showGloves: boolean,
+  titlePhase: string
+): Evaluated3DFrame {
+  const isFinesse = style === 'finesse';
+  const isClear = style === 'clearance';
+  const frames: Keyframe3D[] = [
+    {
+      t: 0,
+      phase: 'خطوة الاقتراب',
+      pose: basePose3D({
+        rootPos: [-0.18, 0.94, -0.88],
+        rootRot: [0.14, 0.15, 0],
+        spine: [0.22, 0, 0],
+        hipL: [-0.55, 0, 0.06],
+        kneeL: [0.55, 0, 0],
+        hipR: [0.48, 0, -0.06],
+        kneeR: [0.68, 0, 0],
+        shoulderL: [0.45, 0, 0.25],
+        elbowL: [-0.8, 0, 0],
+        shoulderR: [-0.45, 0, -0.25],
+        elbowR: [-0.8, 0, 0],
+        showGloves,
+      }),
+    },
+    {
+      t: 0.28,
+      phase: 'تثبيت القدم الثابتة وسحب الساق الضاربة',
+      pose: basePose3D({
+        rootPos: [-0.08, 0.91, -0.08],
+        rootRot: [isClear ? -0.08 : 0.08, -0.22, 0.12],
+        spine: [isClear ? -0.08 : 0.16, -0.35, 0],
+        hipL: [-0.32, 0.1, 0.15], // planted support foot next to ball
+        kneeL: [0.35, 0, 0],
+        hipR: [0.92, -0.1, -0.15], // deep backswing
+        kneeR: [1.45, 0, 0],
+        ankleR: [0.45, 0, 0],
+        shoulderL: [-0.85, 0, 0.65],
+        elbowL: [-0.45, 0, 0],
+        shoulderR: [0.65, 0, -0.35],
+        elbowR: [-0.75, 0, 0],
+        showGloves,
+      }),
+    },
+    {
+      t: 0.45,
+      ease: 'out',
+      phase: titlePhase,
+      pose: basePose3D({
+        rootPos: [0.02, 0.93, 0.08],
+        rootRot: [isFinesse ? -0.08 : isClear ? -0.22 : 0.14, 0.35, 0.18],
+        spine: [isFinesse ? -0.04 : 0.16, 0.42, 0],
+        hipL: [0.22, 0, 0.12],
+        kneeL: [0.28, 0, 0],
+        hipR: [-0.95, isFinesse ? 0.25 : 0, -0.08],
+        kneeR: [0.08, 0, 0],
+        ankleR: [isFinesse ? 0.1 : 0.55, isFinesse ? 0.35 : 0, 0],
+        shoulderL: [0.85, 0, 0.55],
+        elbowL: [-0.6, 0, 0],
+        shoulderR: [-0.95, 0, -0.55],
+        elbowR: [-0.55, 0, 0],
+        showGloves,
+      }),
+    },
+    {
+      t: 0.68,
+      ease: 'out',
+      phase: 'متابعة كاملة في الهواء',
+      pose: basePose3D({
+        rootPos: [0.08, 1.06, 0.32],
+        rootRot: [-0.26, 0.55, 0.12],
+        spine: [-0.08, 0.35, 0],
+        hipL: [0.35, 0, 0.1],
+        kneeL: [0.45, 0, 0],
+        hipR: [-1.58, 0.22, -0.08],
+        kneeR: [0.32, 0, 0],
+        shoulderL: [0.95, 0, 0.45],
+        elbowL: [-0.55, 0, 0],
+        shoulderR: [-1.15, 0, -0.45],
+        elbowR: [-0.5, 0, 0],
+        showGloves,
+      }),
+    },
+    {
+      t: 1,
+      phase: 'هبوط وتوازن',
+      pose: basePose3D({
+        rootPos: [-0.18, 0.94, -0.88],
+        rootRot: [0.14, 0.15, 0],
+        spine: [0.22, 0, 0],
+        hipL: [-0.55, 0, 0.06],
+        kneeL: [0.55, 0, 0],
+        hipR: [0.48, 0, -0.06],
+        kneeR: [0.68, 0, 0],
+        showGloves,
+      }),
+    },
+  ];
+  const { pose, phase } = sampleKeyframes3D(frames, t);
+  const showGoal = !isClear && !showGloves;
+  const endX = isFinesse ? 1.45 : 0.45;
+  const endY = isFinesse ? 1.72 : 1.58;
+  let bx = -0.14;
+  let by = 0.112;
+  let bz = 0.66;
+  if (t >= 0.45) {
+    if (!showGoal) {
+      const k = (t - 0.45) / 0.55;
+      bz = lerp(0.66, 6.4, k);
+      bx = lerp(-0.14, 0.25, k);
+      by = 0.112 + Math.sin(k * Math.PI * 0.65) * 3.1;
+    } else if (t < 0.85) {
+      const k = (t - 0.45) / 0.4;
+      bz = lerp(0.66, 5.34, k);
+      bx = isFinesse ? lerp(-0.14, endX, k) + Math.sin(k * Math.PI) * 0.72 : lerp(-0.14, endX, k);
+      by = isFinesse ? 0.112 + Math.sin(k * Math.PI * 0.64) * 1.78 : 0.112 + Math.pow(k, 0.75) * (endY - 0.112);
+    } else {
+      const k2 = (t - 0.85) / 0.15;
+      bz = lerp(5.34, 4.94, k2);
+      bx = endX;
+      by = lerp(endY, 0.35, k2 * k2);
+    }
+  }
+  return {
+    pose,
+    ball: { visible: true, pos: [bx, by, bz], rot: [t * 32, t * 18, 0], trail: t > 0.45 && t < 0.88, power: 1 },
+    goal: {
+      visible: showGoal,
+      pos: [0, 0, 3.8],
+      rotY: 0,
+      impact: showGoal && t > 0.84 ? (t - 0.84) / 0.16 : 0,
+      impactLocal: [endX, endY, 0],
+    },
+    phaseLabel: phase,
+    events: [
+      { t: 0.45, type: 'kick', intensity: 1, pos: [-0.14, 0.16, 0.66] },
+      ...(showGoal ? [{ t: 0.85, type: 'net' as const, intensity: 0.9, pos: [endX, endY, 5.34] as Tuple3 }] : []),
+    ],
+  };
+}
+
+function buildPass3D(t: number, style: 'short' | 'through' | 'long' | 'cross'): Evaluated3DFrame {
+  const isLong = style === 'long' || style === 'cross';
+  const frames: Keyframe3D[] = [
+    {
+      t: 0,
+      phase: 'رؤية الزميل',
+      pose: basePose3D({
+        rootPos: [-0.08, 0.93, -0.48],
+        spine: [0.16, 0, 0],
+        hipL: [-0.3, 0, 0.08],
+        kneeL: [0.48, 0, 0],
+        hipR: [0.3, 0, -0.08],
+        kneeR: [0.48, 0, 0],
+      }),
+    },
+    {
+      t: 0.3,
+      phase: 'وضع القدم الثابتة',
+      pose: basePose3D({
+        rootPos: [-0.06, 0.91, -0.05],
+        rootRot: [isLong ? -0.1 : 0.04, -0.18, 0.08],
+        spine: [isLong ? -0.04 : 0.18, -0.25, 0],
+        hipL: [-0.26, 0, 0.12],
+        kneeL: [0.34, 0, 0],
+        hipR: [isLong ? 0.82 : 0.52, -0.1, -0.12],
+        kneeR: [isLong ? 1.15 : 0.72, 0, 0],
+        shoulderL: [-0.65, 0, 0.5],
+        elbowL: [-0.55, 0, 0],
+        shoulderR: [0.55, 0, -0.35],
+        elbowR: [-0.7, 0, 0],
+      }),
+    },
+    {
+      t: 0.48,
+      ease: 'out',
+      phase:
+        style === 'short'
+          ? 'تمرير أرضي ببطن القدم'
+          : style === 'through'
+          ? 'تمريرة بينية قاطعة'
+          : style === 'cross'
+          ? 'إرسال عرضية مقوّسة'
+          : 'تغيير اللعب بكرة طويلة',
+      pose: basePose3D({
+        rootPos: [0.04, 0.92, 0.08],
+        rootRot: [isLong ? -0.2 : 0.06, 0.32, 0.12],
+        spine: [isLong ? -0.1 : 0.14, 0.32, 0],
+        hipL: [0.18, 0, 0.12],
+        kneeL: [0.28, 0, 0],
+        hipR: [isLong ? -0.98 : -0.62, 0.18, -0.08],
+        kneeR: [0.14, 0, 0],
+        ankleR: [0.15, 0.35, 0],
+        shoulderL: [0.65, 0, 0.45],
+        elbowL: [-0.6, 0, 0],
+        shoulderR: [-0.75, 0, -0.45],
+        elbowR: [-0.6, 0, 0],
+      }),
+    },
+    {
+      t: 1,
+      phase: 'عودة للتمركز',
+      pose: basePose3D({
+        rootPos: [-0.08, 0.93, -0.48],
+        spine: [0.16, 0, 0],
+        hipL: [-0.3, 0, 0.08],
+        kneeL: [0.48, 0, 0],
+        hipR: [0.3, 0, -0.08],
+        kneeR: [0.48, 0, 0],
+      }),
+    },
+  ];
+  const { pose, phase } = sampleKeyframes3D(frames, t);
+  let bx = -0.14;
+  let by = 0.112;
+  let bz = 0.6;
+  if (t >= 0.48) {
+    const k = (t - 0.48) / 0.52;
+    bz = lerp(0.6, isLong ? 6.0 : 4.6, easeOut(k));
+    bx = style === 'through' || style === 'cross' ? lerp(-0.14, 0.9, k) + Math.sin(k * Math.PI) * 0.45 : -0.14;
+    by = isLong ? 0.112 + Math.sin(k * Math.PI * 0.72) * 2.65 : 0.112;
+  }
+  return {
+    pose,
+    ball: { visible: true, pos: [bx, by, bz], rot: [t * 24, t * 8, 0], trail: t > 0.48 && (isLong || style === 'through') },
+    goal: NO_GOAL_3D,
+    phaseLabel: phase,
+    events: [{ t: 0.48, type: isLong ? 'kick' : 'pass', intensity: isLong ? 0.75 : 0.5, pos: [-0.14, 0.14, 0.6] }],
+  };
+}
+
+function buildHeader3D(t: number, mode: 'defensive' | 'attacking'): Evaluated3DFrame {
+  const isAtk = mode === 'attacking';
+  const frames: Keyframe3D[] = [
+    {
+      t: 0,
+      phase: 'ترقب الكرة العالية',
+      pose: basePose3D({
+        rootPos: [0, 0.9, -0.32],
+        spine: [0.12, 0, 0],
+        neck: [-0.35, 0, 0],
+        hipL: [-0.35, 0, 0.12],
+        kneeL: [0.62, 0, 0],
+        hipR: [-0.35, 0, -0.12],
+        kneeR: [0.62, 0, 0],
+      }),
+    },
+    {
+      t: 0.22,
+      phase: 'انضغاط قبل الارتقاء',
+      pose: basePose3D({
+        rootPos: [0, 0.72, -0.1],
+        spine: [0.34, 0, 0],
+        neck: [-0.45, 0, 0],
+        hipL: [-0.68, 0, 0.14],
+        kneeL: [1.18, 0, 0],
+        hipR: [-0.68, 0, -0.14],
+        kneeR: [1.18, 0, 0],
+        shoulderL: [0.55, 0, 0.28],
+        elbowL: [-0.65, 0, 0],
+        shoulderR: [0.55, 0, -0.28],
+        elbowR: [-0.65, 0, 0],
+      }),
+    },
+    {
+      t: 0.42,
+      ease: 'out',
+      phase: 'تقوّس الظهر في أعلى نقطة',
+      pose: basePose3D({
+        rootPos: [0, 1.54, 0.1],
+        rootRot: [-0.18, 0, 0],
+        spine: [-0.24, 0, 0],
+        neck: [-0.22, 0, 0],
+        hipL: [0.35, 0, 0.1],
+        kneeL: [0.85, 0, 0],
+        hipR: [-0.38, 0, -0.1],
+        kneeR: [0.95, 0, 0],
+        shoulderL: [-0.85, 0, 0.85],
+        elbowL: [-0.85, 0, 0],
+        shoulderR: [-0.85, 0, -0.85],
+        elbowR: [-0.85, 0, 0],
+      }),
+    },
+    {
+      t: 0.52,
+      ease: 'out',
+      phase: isAtk ? 'رأسية هجومية قاتلة للأسفل!' : 'تشتيت رأسي عالٍ وبعيد',
+      pose: basePose3D({
+        rootPos: [0, 1.5, 0.25],
+        rootRot: [isAtk ? 0.35 : 0.08, 0, 0],
+        spine: [isAtk ? 0.45 : 0.14, 0, 0],
+        neck: [isAtk ? 0.35 : -0.2, 0, 0],
+        hipL: [0.45, 0, 0.1],
+        kneeL: [0.65, 0, 0],
+        hipR: [-0.3, 0, -0.1],
+        kneeR: [0.75, 0, 0],
+        shoulderL: [0.55, 0, 0.95],
+        elbowL: [-0.75, 0, 0],
+        shoulderR: [0.55, 0, -0.95],
+        elbowR: [-0.75, 0, 0],
+      }),
+    },
+    {
+      t: 0.82,
+      ease: 'in',
+      phase: 'هبوط متوازن',
+      pose: basePose3D({
+        rootPos: [0, 0.86, 0.45],
+        spine: [0.28, 0, 0],
+        hipL: [-0.45, 0, 0.12],
+        kneeL: [0.85, 0, 0],
+        hipR: [-0.45, 0, -0.12],
+        kneeR: [0.85, 0, 0],
+      }),
+    },
+    {
+      t: 1,
+      phase: 'عودة',
+      pose: basePose3D({
+        rootPos: [0, 0.9, -0.32],
+        spine: [0.12, 0, 0],
+        hipL: [-0.35, 0, 0.12],
+        kneeL: [0.62, 0, 0],
+        hipR: [-0.35, 0, -0.12],
+        kneeR: [0.62, 0, 0],
+      }),
+    },
+  ];
+  const { pose, phase } = sampleKeyframes3D(frames, t);
+  let bx: number;
+  let by: number;
+  let bz: number;
+  if (t < 0.51) {
+    const k = t / 0.51;
+    bx = lerp(2.2, 0, k);
+    by = lerp(2.75, 2.38, k);
+    bz = lerp(2.5, 0.48, k);
+  } else if (!isAtk) {
+    const k = (t - 0.51) / 0.49;
+    bx = lerp(0, 0.8, k);
+    by = lerp(2.38, 3.25, k);
+    bz = lerp(0.48, 5.5, k);
+  } else if (t < 0.85) {
+    const k = (t - 0.51) / 0.34;
+    bx = lerp(0, 1.05, k);
+    by = lerp(2.38, 0.68, k);
+    bz = lerp(0.48, 5.34, k);
+  } else {
+    const k2 = (t - 0.85) / 0.15;
+    bx = 1.05;
+    by = lerp(0.68, 0.2, k2 * k2);
+    bz = lerp(5.34, 4.95, k2);
+  }
+  return {
+    pose,
+    ball: { visible: true, pos: [bx, by, bz], rot: [t * 20, t * 12, 0], trail: t > 0.5 && t < 0.88 },
+    goal: {
+      visible: isAtk,
+      pos: [0, 0, 3.8],
+      rotY: 0,
+      impact: isAtk && t > 0.84 ? (t - 0.84) / 0.16 : 0,
+      impactLocal: [1.05, 0.68, 0],
+    },
+    phaseLabel: phase,
+    events: [
+      { t: 0.51, type: 'pass', intensity: 0.85, pos: [0, 2.38, 0.48] },
+      ...(isAtk ? [{ t: 0.85, type: 'net' as const, intensity: 0.85, pos: [1.05, 0.68, 5.34] as Tuple3 }] : []),
+    ],
+  };
+}
+
+// Build a genuine THREE.AnimationClip for GLB / Three.js AnimationMixer export!
+export function buildThreeAnimationClip(actionId: AnimationId, sampleCount = 32): THREE.AnimationClip {
+  const meta = getAnimationMeta(actionId);
+  const dur = meta.durationSec;
+  const times: number[] = [];
+  for (let i = 0; i <= sampleCount; i++) {
+    times.push((i / sampleCount) * dur);
+  }
+
+  const jointKeys: Array<{
+    nodeName: string;
+    getter: (p: Pose3D) => Tuple3;
+  }> = [
+    { nodeName: 'Pelvis', getter: (p) => p.rootRot },
+    { nodeName: 'Spine', getter: (p) => p.spine },
+    { nodeName: 'Chest', getter: (p) => p.chest },
+    { nodeName: 'Neck', getter: (p) => p.neck },
+    { nodeName: 'Head', getter: (p) => p.head },
+    { nodeName: 'HipL', getter: (p) => p.hipL },
+    { nodeName: 'KneeL', getter: (p) => p.kneeL },
+    { nodeName: 'AnkleL', getter: (p) => p.ankleL },
+    { nodeName: 'HipR', getter: (p) => p.hipR },
+    { nodeName: 'KneeR', getter: (p) => p.kneeR },
+    { nodeName: 'AnkleR', getter: (p) => p.ankleR },
+    { nodeName: 'ShoulderL', getter: (p) => p.shoulderL },
+    { nodeName: 'ElbowL', getter: (p) => p.elbowL },
+    { nodeName: 'WristL', getter: (p) => p.wristL },
+    { nodeName: 'ShoulderR', getter: (p) => p.shoulderR },
+    { nodeName: 'ElbowR', getter: (p) => p.elbowR },
+    { nodeName: 'WristR', getter: (p) => p.wristR },
+  ];
+
+  const pelvisPositions: number[] = [];
+  const ballPositions: number[] = [];
+  const quatBuffers: Record<string, number[]> = {};
+  for (const j of jointKeys) quatBuffers[j.nodeName] = [];
+
+  const euler = new THREE.Euler();
+  const quat = new THREE.Quaternion();
+
+  for (let i = 0; i <= sampleCount; i++) {
+    const t = i / sampleCount;
+    const frame = evaluate3DAnimation(actionId, t);
+    pelvisPositions.push(frame.pose.rootPos[0], frame.pose.rootPos[1], frame.pose.rootPos[2]);
+    ballPositions.push(frame.ball.pos[0], frame.ball.pos[1], frame.ball.pos[2]);
+
+    for (const j of jointKeys) {
+      const r = j.getter(frame.pose);
+      euler.set(r[0], r[1], r[2], 'XYZ');
+      quat.setFromEuler(euler);
+      quatBuffers[j.nodeName].push(quat.x, quat.y, quat.z, quat.w);
+    }
+  }
+
+  const tracks: THREE.KeyframeTrack[] = [
+    new THREE.VectorKeyframeTrack('Pelvis.position', times, pelvisPositions),
+    new THREE.VectorKeyframeTrack('MatchBall.position', times, ballPositions),
+  ];
+
+  for (const j of jointKeys) {
+    tracks.push(new THREE.QuaternionKeyframeTrack(`${j.nodeName}.quaternion`, times, quatBuffers[j.nodeName]));
+  }
+
+  return new THREE.AnimationClip(actionId, dur, tracks);
+}
+
+
+==================== FILE: src/engine3d/stadium3d.ts ====================
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { StadiumTheme3D } from './types3d';
+
+export interface StadiumEnv {
+  group: THREE.Group;
+  setTheme: (theme: StadiumTheme3D) => void;
+  update: (dt: number) => void;
+  dispose: () => void;
+}
+
+function createPitchTurfTexture(maxAnisotropy: number, theme: StadiumTheme3D): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1024;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    // Mowed pitch alternating turf stripes
+    const stripes = 14;
+    const stripeW = c.width / stripes;
+    for (let i = 0; i < stripes; i++) {
+      const even = i % 2 === 0;
+      if (theme === 'day') {
+        ctx.fillStyle = even ? '#1F7A42' : '#186435';
+      } else if (theme === 'rain') {
+        ctx.fillStyle = even ? '#12402F' : '#0E3326';
+      } else {
+        ctx.fillStyle = even ? '#175935' : '#12482B';
+      }
+      ctx.fillRect(i * stripeW, 0, stripeW + 1, c.height);
+    }
+
+    // Fine grass grain micro-variation
+    ctx.fillStyle = 'rgba(255,255,255,0.025)';
+    for (let i = 0; i < 4500; i++) {
+      const gx = (i * 197) % 1024;
+      const gy = (i * 331) % 1024;
+      ctx.fillRect(gx, gy, 2, 3);
+    }
+
+    // Crisp chalk pitch markings (penalty box, 6-yard box, spot, center line)
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.82)';
+    ctx.lineWidth = 6;
+    // Touchlines outer perimeter
+    ctx.strokeRect(48, 48, 928, 928);
+    // Halfway line
+    ctx.beginPath();
+    ctx.moveTo(48, 512);
+    ctx.lineTo(976, 512);
+    ctx.stroke();
+    // Center circle
+    ctx.beginPath();
+    ctx.arc(512, 512, 110, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Top penalty area (where goal sits around +Z)
+    ctx.strokeRect(272, 740, 480, 236);
+    ctx.strokeRect(392, 896, 240, 80);
+    ctx.beginPath();
+    ctx.arc(512, 835, 6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAnisotropy;
+  return tex;
+}
+
+export function createStadiumEnvironment(
+  scene: THREE.Scene,
+  renderer: THREE.WebGLRenderer,
+  initialTheme: StadiumTheme3D,
+  isSoftwareGl: boolean
+): StadiumEnv {
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+  // Studio IBL reflections via RoomEnvironment
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  pmrem.dispose();
+
+  const group = new THREE.Group();
+  group.name = 'StadiumEnvironment';
+  scene.add(group);
+
+  // 1. Main Turf Field
+  let turfTex = createPitchTurfTexture(maxAniso, initialTheme);
+  const turfMat = new THREE.MeshStandardMaterial({
+    map: turfTex,
+    roughness: initialTheme === 'rain' ? 0.36 : 0.86,
+    metalness: initialTheme === 'rain' ? 0.14 : 0.02,
+  });
+  const pitchMesh = new THREE.Mesh(new THREE.PlaneGeometry(56, 56), turfMat);
+  pitchMesh.rotation.x = -Math.PI / 2;
+  pitchMesh.position.y = 0;
+  pitchMesh.receiveShadow = true;
+  group.add(pitchMesh);
+
+  // Outer stadium apron extending into fog (prevents floating island look)
+  const apronMat = new THREE.MeshStandardMaterial({ color: '#0B1622', roughness: 0.92, metalness: 0.04 });
+  const apron = new THREE.Mesh(new THREE.RingGeometry(27.5, 110, 48), apronMat);
+  apron.rotation.x = -Math.PI / 2;
+  apron.position.y = -0.02;
+  apron.receiveShadow = true;
+  group.add(apron);
+
+  // 2. Perimeter LED Advertising Boards & Distant Tiered Stadium Stands
+  const stadiumProps = new THREE.Group();
+  group.add(stadiumProps);
+
+  const boardMat = new THREE.MeshStandardMaterial({ color: '#0F172A', roughness: 0.45, metalness: 0.25 });
+  const boardTrimMat = new THREE.MeshStandardMaterial({
+    color: '#10B981',
+    emissive: '#059669',
+    emissiveIntensity: 0.45,
+    roughness: 0.4,
+  });
+
+  const boardPlacements: { x: number; z: number; ry: number; len: number }[] = [
+    { x: 0, z: 22, ry: 0, len: 38 },
+    { x: 0, z: -22, ry: 0, len: 38 },
+    { x: -20, z: 0, ry: Math.PI / 2, len: 42 },
+    { x: 20, z: 0, ry: Math.PI / 2, len: 42 },
+  ];
+  for (const bp of boardPlacements) {
+    const board = new THREE.Mesh(new THREE.BoxGeometry(bp.len, 0.95, 0.22), boardMat);
+    board.position.set(bp.x, 0.475, bp.z);
+    board.rotation.y = bp.ry;
+    stadiumProps.add(board);
+
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(bp.len * 0.98, 0.14, 0.24), boardTrimMat);
+    stripe.position.set(bp.x, 0.78, bp.z);
+    stripe.rotation.y = bp.ry;
+    stadiumProps.add(stripe);
+  }
+
+  // Distant tiered stadium stands (low-poly ring silhouette fading into horizon fog)
+  const standMat = new THREE.MeshStandardMaterial({ color: '#111C28', roughness: 0.85, metalness: 0.1 });
+  const standRing = new THREE.Mesh(new THREE.CylinderGeometry(36, 26, 9, 40, 1, true), standMat);
+  standRing.material.side = THREE.BackSide;
+  standRing.position.y = 4.2;
+  stadiumProps.add(standRing);
+
+  // 4 Floodlight Towers
+  const towerMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.5, metalness: 0.65 });
+  const lampMat = new THREE.MeshStandardMaterial({
+    color: '#FEF9C3',
+    emissive: '#FEF08A',
+    emissiveIntensity: 1.4,
+    roughness: 0.2,
+  });
+  for (const [tx, tz] of [
+    [-25, -24],
+    [25, -24],
+    [-25, 24],
+    [25, 24],
+  ]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.45, 19, 10), towerMat);
+    pole.position.set(tx, 9.5, tz);
+    stadiumProps.add(pole);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.4, 0.45), lampMat);
+    head.position.set(tx, 18.8, tz);
+    head.lookAt(0, 0, 0);
+    stadiumProps.add(head);
+  }
+
+  // 3. Three-Point Stadium Lighting Rig
+  const hemiLight = new THREE.HemisphereLight('#B8D8FF', '#1E3A2A', 0.78);
+  group.add(hemiLight);
+
+  const keyLight = new THREE.DirectionalLight('#FFF7E6', 2.1);
+  keyLight.position.set(9, 14, 7);
+  keyLight.castShadow = !isSoftwareGl;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 40;
+  const d = 10;
+  keyLight.shadow.camera.left = -d;
+  keyLight.shadow.camera.right = d;
+  keyLight.shadow.camera.top = d;
+  keyLight.shadow.camera.bottom = -d;
+  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.normalBias = 0.02;
+  group.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight('#93C5FD', 0.95);
+  rimLight.position.set(-8, 7, -9);
+  group.add(rimLight);
+
+  // 4. 3D Rain Particles (visible in 'rain' mode)
+  const rainCount = 450;
+  const rainGeo = new THREE.BufferGeometry();
+  const rainPositions = new Float32Array(rainCount * 6);
+  for (let i = 0; i < rainCount; i++) {
+    const rx = (Math.random() - 0.5) * 26;
+    const ry = Math.random() * 14;
+    const rz = (Math.random() - 0.5) * 26;
+    rainPositions[i * 6 + 0] = rx;
+    rainPositions[i * 6 + 1] = ry;
+    rainPositions[i * 6 + 2] = rz;
+    rainPositions[i * 6 + 3] = rx - 0.08;
+    rainPositions[i * 6 + 4] = ry + 0.45;
+    rainPositions[i * 6 + 5] = rz;
+  }
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+  const rainMat = new THREE.LineBasicMaterial({ color: '#BAE6FD', transparent: true, opacity: 0.38 });
+  const rainLines = new THREE.LineSegments(rainGeo, rainMat);
+  rainLines.visible = initialTheme === 'rain';
+  group.add(rainLines);
+
+  let currentTheme = initialTheme;
+
+  const applyTheme = (theme: StadiumTheme3D) => {
+    currentTheme = theme;
+    const oldTex = turfTex;
+    turfTex = createPitchTurfTexture(maxAniso, theme);
+    turfMat.map = turfTex;
+    turfMat.roughness = theme === 'rain' ? 0.34 : theme === 'studio' ? 0.72 : 0.86;
+    turfMat.metalness = theme === 'rain' ? 0.16 : 0.02;
+    turfMat.needsUpdate = true;
+    oldTex.dispose();
+
+    const isStudio = theme === 'studio';
+    stadiumProps.visible = !isStudio;
+    rainLines.visible = theme === 'rain';
+
+    if (theme === 'day') {
+      scene.background = new THREE.Color('#6BA4C8');
+      scene.fog = new THREE.FogExp2('#6BA4C8', 0.016);
+      hemiLight.color.set('#E0F2FE');
+      hemiLight.groundColor.set('#1E4D2B');
+      hemiLight.intensity = 1.05;
+      keyLight.color.set('#FFFBEB');
+      keyLight.intensity = 2.4;
+      rimLight.intensity = 0.65;
+    } else if (theme === 'rain') {
+      scene.background = new THREE.Color('#0E1A26');
+      scene.fog = new THREE.FogExp2('#0E1A26', 0.028);
+      hemiLight.color.set('#93C5FD');
+      hemiLight.groundColor.set('#0F2A1E');
+      hemiLight.intensity = 0.82;
+      keyLight.color.set('#E0F2FE');
+      keyLight.intensity = 1.85;
+      rimLight.intensity = 1.1;
+    } else if (theme === 'studio') {
+      scene.background = new THREE.Color('#0C131C');
+      scene.fog = new THREE.FogExp2('#0C131C', 0.022);
+      hemiLight.color.set('#CBD5E1');
+      hemiLight.groundColor.set('#1E293B');
+      hemiLight.intensity = 0.9;
+      keyLight.color.set('#FFFBEB');
+      keyLight.intensity = 2.2;
+      rimLight.intensity = 1.15;
+    } else {
+      // night
+      scene.background = new THREE.Color('#081018');
+      scene.fog = new THREE.FogExp2('#081018', 0.02);
+      hemiLight.color.set('#93C5FD');
+      hemiLight.groundColor.set('#123020');
+      hemiLight.intensity = 0.78;
+      keyLight.color.set('#FFF7E6');
+      keyLight.intensity = 2.25;
+      rimLight.intensity = 1.05;
+    }
+  };
+
+  applyTheme(initialTheme);
+
+  const update = (dt: number) => {
+    if (currentTheme === 'rain' && rainLines.visible) {
+      const attr = rainGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < rainCount; i++) {
+        let y = attr.getY(i * 2) - dt * 16;
+        if (y < 0) y += 14;
+        attr.setY(i * 2, y);
+        attr.setY(i * 2 + 1, y + 0.45);
+      }
+      attr.needsUpdate = true;
+    }
+  };
+
+  const dispose = () => {
+    envTex.dispose();
+    turfTex.dispose();
+    rainGeo.dispose();
+    rainMat.dispose();
+    scene.remove(group);
+  };
+
+  return { group, setTheme: applyTheme, update, dispose };
+}
+
+
+==================== FILE: src/engine3d/types3d.ts ====================
+import * as THREE from 'three';
+
+export type CameraPreset3D = 'broadcast' | 'side' | 'front' | 'behind' | 'orbit';
+
+export type StadiumTheme3D = 'night' | 'day' | 'rain' | 'studio';
+
+export interface Vec3Tuple {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface Pose3D {
+  rootPos: [number, number, number]; // x, y, z in meters (ground is y = 0, normal pelvis y ~ 0.96m)
+  rootRot: [number, number, number]; // Euler XYZ in radians
+  spine: [number, number, number];
+  chest: [number, number, number];
+  neck: [number, number, number];
+  head: [number, number, number];
+  hipL: [number, number, number];
+  kneeL: [number, number, number];
+  ankleL: [number, number, number];
+  hipR: [number, number, number];
+  kneeR: [number, number, number];
+  ankleR: [number, number, number];
+  shoulderL: [number, number, number];
+  elbowL: [number, number, number];
+  wristL: [number, number, number];
+  shoulderR: [number, number, number];
+  elbowR: [number, number, number];
+  wristR: [number, number, number];
+  showGloves?: boolean;
+}
+
+export interface Ball3DState {
+  visible: boolean;
+  pos: [number, number, number]; // world meters, ball radius = 0.11m
+  rot: [number, number, number];
+  trail?: boolean;
+  power?: number;
+}
+
+export interface Goal3DState {
+  visible: boolean;
+  pos: [number, number, number];
+  rotY: number;
+  impact?: number; // 0..1 ripple
+  impactLocal?: [number, number, number];
+}
+
+export interface Evaluated3DFrame {
+  pose: Pose3D;
+  ball: Ball3DState;
+  goal: Goal3DState;
+  phaseLabel: string;
+  events: {
+    t: number;
+    type: 'kick' | 'pass' | 'save' | 'catch' | 'tackle' | 'footstep' | 'net';
+    intensity: number;
+    pos: [number, number, number];
+  }[];
+}
+
+export interface FootballerRig {
+  root: THREE.Group; // outer world anchor
+  pelvis: THREE.Group;
+  spine: THREE.Group;
+  chest: THREE.Group;
+  neck: THREE.Group;
+  head: THREE.Group;
+  hairGroup: THREE.Group;
+  hipL: THREE.Group;
+  kneeL: THREE.Group;
+  ankleL: THREE.Group;
+  hipR: THREE.Group;
+  kneeR: THREE.Group;
+  ankleR: THREE.Group;
+  shoulderL: THREE.Group;
+  elbowL: THREE.Group;
+  wristL: THREE.Group;
+  gloveL: THREE.Group;
+  handL: THREE.Group;
+  shoulderR: THREE.Group;
+  elbowR: THREE.Group;
+  wristR: THREE.Group;
+  gloveR: THREE.Group;
+  handR: THREE.Group;
+  // Mutable materials for live kit customization without recreating WebGL scene
+  materials: {
+    jersey: THREE.MeshStandardMaterial;
+    jerseyAccent: THREE.MeshStandardMaterial;
+    shorts: THREE.MeshStandardMaterial;
+    socks: THREE.MeshStandardMaterial;
+    skin: THREE.MeshStandardMaterial;
+    hair: THREE.MeshStandardMaterial;
+    boots: THREE.MeshStandardMaterial;
+    gloves: THREE.MeshStandardMaterial;
+  };
+  jerseyTexture: THREE.CanvasTexture;
+}
+
+
+==================== FILE: src/engine/catalog.ts ====================
+import { AnimationId, AnimationMeta, KitConfig, PitchTheme, PositionId, PositionMeta } from './types';
+
+export const KIT_PRESETS: { id: string; labelAr: string; kit: Partial<KitConfig> }[] = [
+  {
+    id: 'home_crimson',
+    labelAr: 'أحمر كلاسيكي',
+    kit: { jersey: '#DC2626', jerseySecondary: '#991B1B', shorts: '#F8FAFC', socks: '#DC2626', boots: '#111827', numberColor: '#FFFFFF' },
+  },
+  {
+    id: 'royal_blue',
+    labelAr: 'أزرق ملكي',
+    kit: { jersey: '#1D4ED8', jerseySecondary: '#1E3A8A', shorts: '#F8FAFC', socks: '#1D4ED8', boots: '#FACC15', numberColor: '#FFFFFF' },
+  },
+  {
+    id: 'emerald_pro',
+    labelAr: 'أخضر النخبة',
+    kit: { jersey: '#047857', jerseySecondary: '#064E3B', shorts: '#0F172A', socks: '#047857', boots: '#F97316', numberColor: '#FFFFFF' },
+  },
+  {
+    id: 'ivory_gold',
+    labelAr: 'أبيض وذهبي',
+    kit: { jersey: '#F1F5F9', jerseySecondary: '#CBD5E1', shorts: '#1E293B', socks: '#F1F5F9', boots: '#10B981', numberColor: '#0F172A' },
+  },
+  {
+    id: 'obsidian_lime',
+    labelAr: 'أسود وفسفوري',
+    kit: { jersey: '#111827', jerseySecondary: '#1F2937', shorts: '#111827', socks: '#84CC16', boots: '#84CC16', numberColor: '#A3E635' },
+  },
+  {
+    id: 'gk_cyan',
+    labelAr: 'حارس سماوي',
+    kit: { jersey: '#0891B2', jerseySecondary: '#155E75', shorts: '#0E7490', socks: '#0891B2', boots: '#F43F5E', gloves: '#FDE047', numberColor: '#FFFFFF' },
+  },
+  {
+    id: 'gk_amber',
+    labelAr: 'حارس عنبري',
+    kit: { jersey: '#D97706', jerseySecondary: '#92400E', shorts: '#1C1917', socks: '#D97706', boots: '#38BDF8', gloves: '#F8FAFC', numberColor: '#1C1917' },
+  },
+];
+
+export const SKIN_TONES = ['#F5D0B5', '#E8B894', '#C98E63', '#A66E43', '#7A4C2C', '#53321D'];
+export const HAIR_COLORS = ['#1C1917', '#3F2A1D', '#714925', '#B48A4A', '#991B1B'];
+export const HAIR_STYLES: { id: KitConfig['hairStyle']; labelAr: string }[] = [
+  { id: 'short', labelAr: 'قصير' },
+  { id: 'fade', labelAr: 'مدرّج' },
+  { id: 'curly', labelAr: 'مجعد' },
+  { id: 'long', labelAr: 'طويل' },
+  { id: 'buzz', labelAr: 'خفيف جداً' },
+];
+
+export const PITCH_THEMES: { id: PitchTheme; labelAr: string }[] = [
+  { id: 'night', labelAr: 'ملعب ليلي' },
+  { id: 'day', labelAr: 'نهار مشمس' },
+  { id: 'rain', labelAr: 'مطر وأجواء باردة' },
+  { id: 'transparent', labelAr: 'خلفية شفافة' },
+];
+
+export const POSITIONS: PositionMeta[] = [
+  {
+    id: 'GK',
+    nameAr: 'حارس المرمى',
+    nameEn: 'Goalkeeper',
+    roleAr: 'وقفة الاستعداد، التصدي الطائر والأرضي، الخروج للعرضيات، وإغلاق الزاوية',
+    defaultAnimation: 'gk_dive_high',
+    defaultKit: {
+      jersey: '#0891B2',
+      jerseySecondary: '#155E75',
+      shorts: '#0F172A',
+      socks: '#0891B2',
+      boots: '#F43F5E',
+      gloves: '#FDE047',
+      number: 1,
+      numberColor: '#FFFFFF',
+      skin: '#E8B894',
+      hair: '#1C1917',
+      hairStyle: 'short',
+    },
+  },
+  {
+    id: 'DF',
+    nameAr: 'المدافع',
+    nameEn: 'Defender',
+    roleAr: 'التغطية، التزحلق الدفاعي، القطع الواقف، التشتيت الرأسي والقدمي',
+    defaultAnimation: 'df_slide_tackle',
+    defaultKit: {
+      jersey: '#1D4ED8',
+      jerseySecondary: '#1E3A8A',
+      shorts: '#F8FAFC',
+      socks: '#1D4ED8',
+      boots: '#111827',
+      gloves: '#FFFFFF',
+      number: 4,
+      numberColor: '#FFFFFF',
+      skin: '#C98E63',
+      hair: '#1C1917',
+      hairStyle: 'fade',
+    },
+  },
+  {
+    id: 'MF',
+    nameAr: 'لاعب الوسط',
+    nameEn: 'Midfielder',
+    roleAr: 'الجري التكتيكي، التمرير القصير والبيني، الاستلام والالتفاف، وتغيير اللعب',
+    defaultAnimation: 'mf_through_ball',
+    defaultKit: {
+      jersey: '#047857',
+      jerseySecondary: '#064E3B',
+      shorts: '#0F172A',
+      socks: '#047857',
+      boots: '#F97316',
+      gloves: '#FFFFFF',
+      number: 8,
+      numberColor: '#FFFFFF',
+      skin: '#E8B894',
+      hair: '#3F2A1D',
+      hairStyle: 'curly',
+    },
+  },
+  {
+    id: 'WG',
+    nameAr: 'الجناح',
+    nameEn: 'Winger',
+    roleAr: 'السرعة القصوى، المراوغة والتمويه، العرضيات الدقيقة، والدخول للعمق',
+    defaultAnimation: 'wg_sprint',
+    defaultKit: {
+      jersey: '#F1F5F9',
+      jerseySecondary: '#CBD5E1',
+      shorts: '#1E293B',
+      socks: '#F1F5F9',
+      boots: '#10B981',
+      gloves: '#FFFFFF',
+      number: 7,
+      numberColor: '#0F172A',
+      skin: '#A66E43',
+      hair: '#1C1917',
+      hairStyle: 'fade',
+    },
+  },
+  {
+    id: 'ST',
+    nameAr: 'المهاجم',
+    nameEn: 'Striker',
+    roleAr: 'التسديد الصاروخي والمقوّس، الطائر، المقصية الخلفية، الرأسيات، والاحتفال',
+    defaultAnimation: 'st_power_shot',
+    defaultKit: {
+      jersey: '#DC2626',
+      jerseySecondary: '#991B1B',
+      shorts: '#F8FAFC',
+      socks: '#DC2626',
+      boots: '#FACC15',
+      gloves: '#FFFFFF',
+      number: 9,
+      numberColor: '#FFFFFF',
+      skin: '#E8B894',
+      hair: '#1C1917',
+      hairStyle: 'short',
+    },
+  },
+];
+
+export const ANIMATIONS: AnimationMeta[] = [
+  // === GOALKEEPER ===
+  {
+    id: 'gk_ready',
+    position: 'GK',
+    nameAr: 'وقفة الاستعداد والارتكاز',
+    nameEn: 'Ready Stance & Shuffle',
+    summaryAr: 'انحناء رياضي متوازن مع ارتكاز على مشط القدم وفتح الذراعين استعداداً لرد الفعل.',
+    durationSec: 1.1,
+    loop: true,
+    usesGoal: true,
+    intensity: 'متوسطة',
+    keyPhasesAr: ['هبوط خفيف', 'توازن عرضي', 'استعداد للانطلاق'],
+  },
+  {
+    id: 'gk_dive_high',
+    position: 'GK',
+    nameAr: 'تصدي طائر علوي (الزاوية العليا)',
+    nameEn: 'High Diving Top-Corner Save',
+    summaryAr: 'قفزة انفجارية أفقية مع امتداد كامل للذراعين لإبعاد كرة مقوّسة من الزاوية التسعين.',
+    durationSec: 1.65,
+    loop: true,
+    usesGoal: true,
+    intensity: 'قصوى',
+    keyPhasesAr: ['انضغاط', 'انطلاق وامتداد', 'إبعاد بالقفاز', 'هبوط آمن'],
+  },
+  {
+    id: 'gk_dive_low',
+    position: 'GK',
+    nameAr: 'تصدي أرضي زاحف',
+    nameEn: 'Low Diving Save',
+    summaryAr: 'انقضاض منخفض وسريع على العشب لإغلاق الزاوية السفلية والتقاط الكرة الزاحفة.',
+    durationSec: 1.5,
+    loop: true,
+    usesGoal: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['سقوط القدم القريبة', 'امتداد أفقي منخفض', 'تثبيت الكرة'],
+  },
+  {
+    id: 'gk_catch_high',
+    position: 'GK',
+    nameAr: 'التقاط عرضية عالية',
+    nameEn: 'High Cross Claim & Catch',
+    summaryAr: 'خروج واثق وارتقاء بركبة مرفوعة للحماية مع إمساك الكرة في أعلى نقطة.',
+    durationSec: 1.55,
+    loop: true,
+    usesGoal: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['خطوة انطلاق', 'ارتقاء بالركبة', 'التقاط بيدين', 'ضم للصدر'],
+  },
+  {
+    id: 'gk_parry_reflex',
+    position: 'GK',
+    nameAr: 'صد رد فعل بيد واحدة',
+    nameEn: 'One-Handed Reflex Parry',
+    summaryAr: 'استجابة خاطفة ضد تسديدة قريبة بتوجيه الكرة فوق العارضة أو إلى الركنية.',
+    durationSec: 1.2,
+    loop: true,
+    usesGoal: true,
+    intensity: 'قصوى',
+    keyPhasesAr: ['رد فعل لحظي', 'مد الذراع العكسية', 'تحويل المسار'],
+  },
+  {
+    id: 'gk_1v1_spread',
+    position: 'GK',
+    nameAr: 'إغلاق الزاوية في الانفراد',
+    nameEn: '1v1 Star Spread Block',
+    summaryAr: 'اندفاع وتوسيع الجسم على شكل نجمة لإغلاق جميع مسارات التسديد القريب.',
+    durationSec: 1.45,
+    loop: true,
+    usesGoal: true,
+    intensity: 'قصوى',
+    keyPhasesAr: ['تقدم سريع', 'هبوط بالركبة', 'فتح الأطراف', 'صد الكرة'],
+  },
+  {
+    id: 'gk_kick_goal',
+    position: 'GK',
+    nameAr: 'ركلة مرمى وتوزيع طويل',
+    nameEn: 'Goal Kick / Long Distribution',
+    summaryAr: 'اقتراب محسوب وميل جانبي مع مرجحة قوية للقدم لإيصال الكرة لنصف الملعب.',
+    durationSec: 1.6,
+    loop: true,
+    usesGoal: false,
+    intensity: 'عالية',
+    keyPhasesAr: ['اقتراب', 'تثبيت القدم', 'ضربة طويلة', 'متابعة'],
+  },
+
+  // === DEFENDER ===
+  {
+    id: 'df_jockey',
+    position: 'DF',
+    nameAr: 'التغطية وتضييق المساحة',
+    nameEn: 'Defensive Jockey',
+    summaryAr: 'حركة جانبية وتراجع منخفض مع إبقاء مركز الثقل منخفضاً لمتابعة المهاجم.',
+    durationSec: 1.0,
+    loop: true,
+    intensity: 'متوسطة',
+    keyPhasesAr: ['انخفاض مركز الثقل', 'خطوات متزنة', 'توجيه الذراعين'],
+  },
+  {
+    id: 'df_slide_tackle',
+    position: 'DF',
+    nameAr: 'التزحلق الدفاعي النظيف',
+    nameEn: 'Slide Tackle',
+    summaryAr: 'اندفاع وانزلاق على العشب مع ساق ممدودة لقطع الكرة وتطاير العشب والغبار.',
+    durationSec: 1.65,
+    loop: true,
+    intensity: 'قصوى',
+    keyPhasesAr: ['انطلاق', 'انزلاق جانبي', 'قطع الكرة', 'النهوض السريع'],
+  },
+  {
+    id: 'df_standing_tackle',
+    position: 'DF',
+    nameAr: 'التدخل الواقف وقطع الكرة',
+    nameEn: 'Standing Block Tackle',
+    summaryAr: 'خطوة حاسمة للأمام وتدخل ثابت ببطن القدم لاستخلاص الكرة دون سقوط.',
+    durationSec: 1.15,
+    loop: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['ثبات الارتكاز', 'دفع القدم', 'تلامس وحسم', 'توازن'],
+  },
+  {
+    id: 'df_clearance',
+    position: 'DF',
+    nameAr: 'تشتيت كرة عالٍ وقوي',
+    nameEn: 'Clearance Volley',
+    summaryAr: 'ضربة سريعة ومباشرة لإبعاد الكرة بعيداً عن منطقة الجزاء تحت الضغط.',
+    durationSec: 1.35,
+    loop: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['تحضير سريع', 'دوران الحوض', 'تشتيت للأعلى'],
+  },
+  {
+    id: 'df_header_clear',
+    position: 'DF',
+    nameAr: 'تشتيت رأسي بالقفز',
+    nameEn: 'Defensive Aerial Header',
+    summaryAr: 'ارتقاء عمودي قوي مع تقوّس الظهر لضرب الكرة بالرأس بعيداً عن المرمى.',
+    durationSec: 1.4,
+    loop: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['انضغاط', 'قفزة عالية', 'ضرب بالجبهة', 'هبوط'],
+  },
+
+  // === MIDFIELDER ===
+  {
+    id: 'mf_jog',
+    position: 'MF',
+    nameAr: 'الجري التكتيكي والمسح',
+    nameEn: 'Tactical Jog & Scan',
+    summaryAr: 'هرولة سلسة ومستمرة مع دوران الرأس وتناغم طبيعي بين الأكتاف والوركين.',
+    durationSec: 0.9,
+    loop: true,
+    intensity: 'منخفضة',
+    keyPhasesAr: ['ارتكاز متوازن', 'دفع خفيف', 'حركة ذراعين ناعمة'],
+  },
+  {
+    id: 'mf_short_pass',
+    position: 'MF',
+    nameAr: 'تمرير قصير ببطن القدم',
+    nameEn: 'Side-Foot Short Pass',
+    summaryAr: 'تمريرة أرضية دقيقة بفتح القدم مع متابعة اتجاه التمرير نحو الزميل.',
+    durationSec: 1.15,
+    loop: true,
+    intensity: 'متوسطة',
+    keyPhasesAr: ['وضع القدم الثابتة', 'فتح الكاحل', 'تمرير سلس'],
+  },
+  {
+    id: 'mf_through_ball',
+    position: 'MF',
+    nameAr: 'تمريرة بينية مقوّسة',
+    nameEn: 'Driven Through Ball',
+    summaryAr: 'تمريرة حاسمة تكسر خطوط الدفاع بلفة خفيفة وسرعة متوسطة دقيقة.',
+    durationSec: 1.35,
+    loop: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['نظرة للمساحة', 'مرجحة محسوبة', 'ضربة مائلة', 'متابعة'],
+  },
+  {
+    id: 'mf_turn_receive',
+    position: 'MF',
+    nameAr: 'استلام الكرة والالتفاف',
+    nameEn: 'First-Touch Receive & Turn',
+    summaryAr: 'امتصاص الكرة بهدوء وتغيير اتجاه الجسم بانسيابية لتجاوز الضغط.',
+    durationSec: 1.4,
+    loop: true,
+    intensity: 'متوسطة',
+    keyPhasesAr: ['استقبال مرن', 'تمويه بالجسم', 'انطلاق سريع'],
+  },
+  {
+    id: 'mf_long_switch',
+    position: 'MF',
+    nameAr: 'تغيير اللعب بكرة طويلة',
+    nameEn: 'Long Diagonal Switch',
+    summaryAr: 'إرسال كرة عالية قاطعة للطرف المقابل بميل واضح للخلف ورفع الكرة.',
+    durationSec: 1.5,
+    loop: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['ميل للخلف', 'ضربة تحت الكرة', 'قوس مرتفع'],
+  },
+
+  // === WINGER ===
+  {
+    id: 'wg_sprint',
+    position: 'WG',
+    nameAr: 'الجري السريع الواقعي',
+    nameEn: 'Explosive Sprint Cycle',
+    summaryAr: 'دورة جري احترافية عالية السرعة بميل قوي للأمام، دفع خلفي كامل، وتناوب الذراعين.',
+    durationSec: 0.62,
+    loop: true,
+    intensity: 'قصوى',
+    keyPhasesAr: ['رفع الركبة', 'دفع انفجاري', 'مرحلة طيران', 'امتصاص الهبوط'],
+  },
+  {
+    id: 'wg_dribble',
+    position: 'WG',
+    nameAr: 'المراوغة والسيطرة أثناء الجري',
+    nameEn: 'Speed Dribble',
+    summaryAr: 'لمسات متتابعة وسريعة تحافظ على الكرة ملتصقة بقدم اللاعب أثناء السرعة.',
+    durationSec: 0.78,
+    loop: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['لمسة خارجية', 'توازن سريع', 'لمسة متقدمة'],
+  },
+  {
+    id: 'wg_stepover',
+    position: 'WG',
+    nameAr: 'حركة التمويه (ستيب أوفر)',
+    nameEn: 'Step-Over Feint & Burst',
+    summaryAr: 'التفاف سريع للقدم حول الكرة مع إمالة الكتف لإرباك المدافع ثم الانطلاق.',
+    durationSec: 1.3,
+    loop: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['تمويه الكتف', 'لفة القدم', 'تغيير الاتجاه'],
+  },
+  {
+    id: 'wg_cross',
+    position: 'WG',
+    nameAr: 'إرسال عرضية متقنة',
+    nameEn: 'Whipped Wide Cross',
+    summaryAr: 'رفع الرأس نحو منطقة الجزاء وإرسال كرة عرضية مقوّسة أمام المرمى.',
+    durationSec: 1.35,
+    loop: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['تباطؤ وتثبيت', 'ميل جانبي', 'لف الكرة للأعلى'],
+  },
+  {
+    id: 'wg_cut_inside',
+    position: 'WG',
+    nameAr: 'الدخول للعمق والتسديد',
+    nameEn: 'Cut-Inside Finesse Shot',
+    summaryAr: 'كسر سريع للداخل متبوع بتسديدة مقوّسة تبحث عن الزاوية البعيدة.',
+    durationSec: 1.55,
+    loop: true,
+    usesGoal: true,
+    intensity: 'قصوى',
+    keyPhasesAr: ['قطع للداخل', 'فتح الزاوية', 'تسديدة لافة'],
+  },
+
+  // === STRIKER ===
+  {
+    id: 'st_power_shot',
+    position: 'ST',
+    nameAr: 'تسديدة صاروخية بوجه القدم',
+    nameEn: 'Power Instep Shot',
+    summaryAr: 'خطوة اقتراب قوية، زرع القدم الثابتة، دوران عنيف للحوض، ومتابعة كاملة في الهواء.',
+    durationSec: 1.55,
+    loop: true,
+    usesGoal: true,
+    intensity: 'قصوى',
+    keyPhasesAr: ['سحب الساق', 'تثبيت القدم', 'ضربة بوجه القدم', 'متابعة'],
+  },
+  {
+    id: 'st_finesse_shot',
+    position: 'ST',
+    nameAr: 'تسديدة مقوّسة (R2)',
+    nameEn: 'Curled Finesse Shot',
+    summaryAr: 'التفاف أنيق بباطن القدم لإكساب الكرة دوراناً جانبياً نحو المقص البعيد.',
+    durationSec: 1.5,
+    loop: true,
+    usesGoal: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['فتح الجسم', 'لف القدم', 'قوس جميل'],
+  },
+  {
+    id: 'st_volley',
+    position: 'ST',
+    nameAr: 'تسديدة على الطائر (فولي)',
+    nameEn: 'Side Volley Strike',
+    summaryAr: 'توقيت دقيق لكرة ساقطة من الهواء مع ميل أفقي للجسم وضربة خاطفة.',
+    durationSec: 1.45,
+    loop: true,
+    usesGoal: true,
+    intensity: 'قصوى',
+    keyPhasesAr: ['ترقب السقوط', 'رفع الحوض', 'التحام هوائي'],
+  },
+  {
+    id: 'st_bicycle',
+    position: 'ST',
+    nameAr: 'ضربة مقصية خلفية',
+    nameEn: 'Bicycle / Overhead Kick',
+    summaryAr: 'قفزة أكروباتية وانقلاب في الهواء مع تبديل الساقين لضرب الكرة خلف الرأس.',
+    durationSec: 1.85,
+    loop: true,
+    usesGoal: true,
+    intensity: 'قصوى',
+    keyPhasesAr: ['قفز وتبديل', 'انقلاب كامل', 'ضربة مقصية', 'هبوط'],
+  },
+  {
+    id: 'st_header_attack',
+    position: 'ST',
+    nameAr: 'رأسية هجومية قاتلة',
+    nameEn: 'Power Attacking Header',
+    summaryAr: 'ارتقاء هجومي أمامي وتوجيه الكرة للأسفل نحو الزاوية الصعبة للحارس.',
+    durationSec: 1.45,
+    loop: true,
+    usesGoal: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['اندفاع أمامي', 'تقوّس الظهر', 'ضرب وتوجيه للأسفل'],
+  },
+  {
+    id: 'st_celebration',
+    position: 'ST',
+    nameAr: 'الاحتفال بالهدف (تزحلق الركبتين)',
+    nameEn: 'Goal Celebration Knee Slide',
+    summaryAr: 'انزلاق حماسي على الركبتين مع فتح الذراعين احتفالاً بتسجيل الهدف.',
+    durationSec: 1.9,
+    loop: true,
+    intensity: 'عالية',
+    keyPhasesAr: ['ركضة فرح', 'هبوط بالركبتين', 'فتح الذراعين'],
+  },
+];
+
+export const getAnimationsByPosition = (pos: PositionId): AnimationMeta[] =>
+  ANIMATIONS.filter((a) => a.position === pos);
+
+export const getAnimationMeta = (id: AnimationId): AnimationMeta =>
+  ANIMATIONS.find((a) => a.id === id) ?? ANIMATIONS[0];
+
+export const getPositionMeta = (id: PositionId): PositionMeta =>
+  POSITIONS.find((p) => p.id === id) ?? POSITIONS[0];
+
+
+==================== FILE: src/engine/types.ts ====================
+export type PositionId = 'GK' | 'DF' | 'MF' | 'WG' | 'ST';
+
+export type AnimationId =
+  // Goalkeeper (GK)
+  | 'gk_ready'
+  | 'gk_dive_high'
+  | 'gk_dive_low'
+  | 'gk_catch_high'
+  | 'gk_parry_reflex'
+  | 'gk_1v1_spread'
+  | 'gk_kick_goal'
+  // Defender (DF)
+  | 'df_jockey'
+  | 'df_slide_tackle'
+  | 'df_standing_tackle'
+  | 'df_clearance'
+  | 'df_header_clear'
+  // Midfielder (MF)
+  | 'mf_jog'
+  | 'mf_short_pass'
+  | 'mf_through_ball'
+  | 'mf_turn_receive'
+  | 'mf_long_switch'
+  // Winger (WG)
+  | 'wg_sprint'
+  | 'wg_dribble'
+  | 'wg_stepover'
+  | 'wg_cross'
+  | 'wg_cut_inside'
+  // Striker (ST)
+  | 'st_power_shot'
+  | 'st_finesse_shot'
+  | 'st_volley'
+  | 'st_bicycle'
+  | 'st_header_attack'
+  | 'st_celebration';
+
+export type PitchTheme = 'night' | 'day' | 'rain' | 'transparent';
+
+export type HairStyle = 'short' | 'fade' | 'curly' | 'long' | 'buzz';
+
+export interface Vec2 {
+  x: number;
+  y: number;
+}
+
+export interface KitConfig {
+  jersey: string;
+  jerseySecondary: string;
+  shorts: string;
+  socks: string;
+  boots: string;
+  gloves: string;
+  number: number;
+  numberColor: string;
+  skin: string;
+  hair: string;
+  hairStyle: HairStyle;
+}
+
+export interface PlayerPose {
+  // Root position relative to ground anchor (x: horizontal px in 100-unit human scale, y: vertical height above ground, negative = up)
+  rootX: number;
+  rootY: number;
+  // Whole-body rotation around pelvis (radians, positive = tilt forward/clockwise when facing right)
+  bodyTilt: number;
+  // Torso lean offset relative to bodyTilt
+  torsoLean: number;
+  // Head angle relative to torso
+  headTilt: number;
+  // 2D foreshortening factor for shoulder twist (-1 to 1)
+  shoulderTwist: number;
+  // Hip joints local offset (already handled by pelvis width, small twist)
+  hipTwist: number;
+  // Left (back) & Right (front) leg target or joint angles
+  backLeg: LimbPose;
+  frontLeg: LimbPose;
+  backArm: LimbPose;
+  frontArm: LimbPose;
+  // Flag for goalkeeper gloves / hand grip
+  showGloves?: boolean;
+  // Squash & stretch subtle realism
+  breath?: number;
+  // Expression / gaze direction
+  gazeUp?: number;
+  // Foot orientation overrides (radians, world space)
+  backFootAngle?: number;
+  frontFootAngle?: number;
+  // Back/front z-order swap (e.g. during bicycle kick)
+  swapLegs?: boolean;
+}
+
+export interface LimbPose {
+  // Mode 'fk' uses upper/lower angles relative to vertical down (0 = straight down, + = forward/right, - = backward/left)
+  // Mode 'ik' uses target position in player-local space (origin at ground anchor, y negative = up)
+  upper: number;
+  lower: number;
+  // Optional exact world/local effector target for 2-bone IK
+  ikTarget?: Vec2;
+  ikBendDir?: 1 | -1;
+}
+
+export interface BallState {
+  visible: boolean;
+  x: number; // local units relative to player ground anchor
+  y: number; // height above ground (negative = up, 0 = ground minus radius)
+  spin: number; // radians
+  scale?: number;
+  trail?: boolean;
+  // Optional shot/pass speed glow intensity (0..1)
+  power?: number;
+}
+
+export interface GoalState {
+  visible: boolean;
+  side: 'left' | 'right';
+  // x position relative to player ground anchor (100-unit scale)
+  x: number;
+  // Net ripple amplitude & impact height
+  impactTime?: number;
+  impactY?: number;
+}
+
+export interface FxEvent {
+  t: number; // normalized 0..1 trigger moment
+  type: 'kick' | 'pass' | 'save' | 'catch' | 'tackle' | 'footstep' | 'net' | 'whistle';
+  intensity: number; // 0.2..1
+  x?: number; // local fx spawn x
+  y?: number; // local fx spawn y
+}
+
+export interface EvaluatedFrame {
+  pose: PlayerPose;
+  ball: BallState;
+  goal: GoalState;
+  events: FxEvent[];
+  phaseLabel: string;
+}
+
+export interface AnimationMeta {
+  id: AnimationId;
+  position: PositionId;
+  nameAr: string;
+  nameEn: string;
+  summaryAr: string;
+  durationSec: number;
+  loop: boolean;
+  usesGoal?: boolean;
+  intensity: 'منخفضة' | 'متوسطة' | 'عالية' | 'قصوى';
+  keyPhasesAr: string[];
+}
+
+export interface PositionMeta {
+  id: PositionId;
+  nameAr: string;
+  nameEn: string;
+  roleAr: string;
+  defaultKit: KitConfig;
+  defaultAnimation: AnimationId;
+}
+
+export interface RenderOptions {
+  pitchTheme: PitchTheme;
+  flipX: boolean;
+  showSkeleton: boolean;
+  showOnionSkin: boolean;
+  showShadow: boolean;
+  showGoal: boolean;
+  showBall: boolean;
+  showParticles: boolean;
+  zoom: number;
+  isGoalkeeper: boolean;
+}
+
+
+==================== FILE: src/engine/audio.ts ====================
+// Subtle procedural Web Audio API sound effects (zero external files)
+let audioCtx: AudioContext | null = null;
+
+function ensureContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  if (!audioCtx) {
+    const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtor) return null;
+    audioCtx = new AudioCtor();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+export function playCueSound(
+  type: 'kick' | 'pass' | 'save' | 'catch' | 'tackle' | 'footstep' | 'net' | 'whistle',
+  intensity = 0.7
+) {
+  const ctx = ensureContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const vol = Math.min(1, Math.max(0.1, intensity));
+
+  if (type === 'kick' || type === 'pass') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    const startFreq = type === 'kick' ? 140 : 185;
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(38, now + (type === 'kick' ? 0.14 : 0.08));
+    gain.gain.setValueAtTime(0.28 * vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'kick' ? 0.16 : 0.09));
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  } else if (type === 'save' || type === 'catch') {
+    // Crisp leather glove slap via filtered noise burst
+    const bufSize = Math.floor(ctx.sampleRate * 0.09);
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = type === 'save' ? 950 : 620;
+    const gain = ctx.createGain();
+    gain.gain.value = (type === 'save' ? 0.3 : 0.18) * vol;
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+  } else if (type === 'tackle' || type === 'net') {
+    // Turf slide / net rustle
+    const dur = type === 'tackle' ? 0.22 : 0.28;
+    const bufSize = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufSize) * Math.PI);
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = type === 'tackle' ? 880 : 1200;
+    const gain = ctx.createGain();
+    gain.gain.value = (type === 'tackle' ? 0.16 : 0.14) * vol;
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+  } else if (type === 'footstep') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(95, now);
+    osc.frequency.exponentialRampToValueAtTime(34, now + 0.045);
+    gain.gain.setValueAtTime(0.06 * vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  }
+}
+
+
+==================== FILE: package.json ====================
+{
+  "name": "football-3d-animation-pack",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.8.0",
+    "vite": "^6.3.0"
+  }
+}
+
+==================== FILE: README.md ====================
+# مكتبة حركات لاعبي كرة القدم 3D (Three.js + React + TypeScript)
+
+حزمة 3D متكاملة تضم **5 مراكز** (حارس مرمى، مدافع، وسط، جناح، مهاجم) و**28 حركة واقعية ثلاثية الأبعاد** مع ملعب 3D وإضاءة PBR وكرة ومرمى بشبكة تفاعلية.
+
+## الطريقة الأسهل للإضافة إلى Google AI Studio (بدون .GLB)
+منصة Google AI Studio لا تدعم رفع ملفات `.glb` الثنائية مباشرة؛ لذلك وفّرنا لك طريقتين مباشرتين:
+1. **ملف كود واحد شامل (`Football3DStudioApp.tsx`)**: انسخه أو نزّله وألصقه مباشرة في `src/App.tsx` داخل مشروعك في AI Studio وثبّت `three` و `@types/three`.
+2. **ملف الحزمة النصية (`football-3d-aistudio-bundle.txt`)**: ارفع هذا الملف كمرفق في محادثة Google AI Studio وسيقوم بإنشاء كل الملفات تلقائياً.
+
+## التثبيت في أي مشروع React / Vite
+```bash
+npm install three @types/three lucide-react
+```
+
+## ملفات GLB و GLTF المرفقة
+- `assets/footballer_all_28_animations.glb`: نموذج ثنائي لـ Blender و Unity و Unreal Engine و Three.js `GLTFLoader`.
+- `assets/footballer_all_28_animations.gltf`: نسخة JSON نصية مقروءة.
+
